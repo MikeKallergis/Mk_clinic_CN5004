@@ -4,6 +4,7 @@ import com.mkclinic.repository.AppointmentRepository;
 import com.mkclinic.repository.DoctorRepository;
 import com.mkclinic.repository.PatientRepository;
 import com.mkclinic.service.ClinicService;
+import com.mkclinic.ui.IconHelper;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -19,13 +20,14 @@ public class MainApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
 
-        // ── Find the data/ folder reliably ───────────────────────────────
+        // ── Εικονίδιο ─────────────────────────────────────────────────────────
+        IconHelper.applyIcon(stage);
+
+        // ── Find data/ folder ─────────────────────────────────────────────────
         String baseDir = findBaseDir();
         System.out.println("Base directory: " + baseDir);
-        System.out.println("data/ exists: " +
-                new File(baseDir + File.separator + "data").exists());
 
-        // ── Bootstrap ─────────────────────────────────────────────────────
+        // ── Bootstrap ─────────────────────────────────────────────────────────
         DoctorRepository      doctorRepo      = new DoctorRepository(baseDir);
         PatientRepository     patientRepo     = new PatientRepository(baseDir);
         AppointmentRepository appointmentRepo = new AppointmentRepository(baseDir);
@@ -42,7 +44,7 @@ public class MainApp extends Application {
             e.printStackTrace();
         }
 
-        // ── UI ────────────────────────────────────────────────────────────
+        // ── UI ────────────────────────────────────────────────────────────────
         URL fxmlUrl = getClass().getResource("/com/mkclinic/fxml/main.fxml");
         if (fxmlUrl == null) {
             System.err.println("❌ Cannot find main.fxml!");
@@ -64,38 +66,22 @@ public class MainApp extends Application {
         stage.show();
     }
 
-    /**
-     * Tries multiple strategies to find the project root
-     * where the data/ folder lives.
-     */
+    public static ClinicService getService() { return clinicService; }
+
     private String findBaseDir() {
-        // Strategy 1: working directory (works when run from IntelliJ
-        // with correct working dir set)
         String workingDir = System.getProperty("user.dir");
         if (new File(workingDir + File.separator + "data").exists()) {
-            System.out.println("Found data/ via working directory.");
             return workingDir;
         }
-
-        // Strategy 2: go up from working directory
         File dir = new File(workingDir);
         while (dir != null) {
             File dataDir = new File(dir, "data");
             if (dataDir.exists() && dataDir.isDirectory()) {
-                System.out.println("Found data/ by traversing up: " + dir.getAbsolutePath());
                 return dir.getAbsolutePath();
             }
             dir = dir.getParentFile();
         }
-
-        // Strategy 3: hardcoded fallback — change this to your project path
-        String fallback = "C:\\Users\\mixka\\IdeaProjects\\CN5004_Projectnew";
-        System.out.println("Using hardcoded fallback: " + fallback);
-        return fallback;
-    }
-
-    public static ClinicService getService() {
-        return clinicService;
+        return "C:\\Users\\mixka\\IdeaProjects\\CN5004_Projectnew";
     }
 
     public static void main(String[] args) {

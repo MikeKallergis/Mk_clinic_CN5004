@@ -88,23 +88,21 @@ public class DoctorController implements Initializable {
 
     private void setupSearch() {
         doctorSearch.textProperty().addListener((obs, old, query) ->
-                filteredDoctors.setPredicate(d -> {
-                    if (query == null || query.isBlank()) return true;
-                    String q = query.toLowerCase(new java.util.Locale("el", "GR"));
-                    return d.getName().toLowerCase(
-                            new java.util.Locale("el", "GR")).contains(q)
-                            || d.getSpecialty().toLowerCase(
-                            new java.util.Locale("el", "GR")).contains(q);
-                }));
+                filteredDoctors.setPredicate(d -> d.matchesQuery(query)));
     }
 
-    // ── Add Doctor Dialog ─────────────────────────────────────────────────────
+    // ── Add Doctor ────────────────────────────────────────────────────────────
 
     @FXML
     private void addDoctor() {
         Dialog<Doctor> dialog = new Dialog<>();
         dialog.setTitle("Νέος Ιατρός");
         dialog.setHeaderText("Εισαγωγή στοιχείων νέου ιατρού");
+
+        // Εικονίδιο στο dialog
+        Stage dialogStage = (Stage) dialog.getDialogPane()
+                .getScene().getWindow();
+        IconHelper.applyIcon(dialogStage);
 
         ButtonType saveBtn = new ButtonType(
                 "Αποθήκευση", ButtonBar.ButtonData.OK_DONE);
@@ -121,8 +119,6 @@ public class DoctorController implements Initializable {
                 new Label("Ειδικότητα:"),    specialtyField);
         form.setStyle("-fx-padding: 16;");
         dialog.getDialogPane().setContent(form);
-
-        // Focus on name field when dialog opens
         dialog.setOnShown(e -> nameField.requestFocus());
 
         dialog.setResultConverter(btn -> {
@@ -140,21 +136,13 @@ public class DoctorController implements Initializable {
             try {
                 service.addDoctor(d.getName(), d.getSpecialty());
                 loadDoctors();
-                showInfo("Ο ιατρός " + d.getName().toUpperCase() +
-                        " προστέθηκε επιτυχώς.");
+                DialogHelper.showInfo("MK Clinic", null,
+                        "Ο ιατρός προστέθηκε επιτυχώς.");
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR,
-                        "Σφάλμα: " + e.getMessage()).showAndWait();
+                DialogHelper.showError("MK Clinic",
+                        "Σφάλμα", e.getMessage());
             }
         });
-    }
-
-    private void showInfo(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("MK Clinic");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
     }
 
     // ── Calendar Popup ────────────────────────────────────────────────────────
@@ -165,6 +153,9 @@ public class DoctorController implements Initializable {
         popup.setTitle("Ημερολόγιο — " + doctor.getName());
         popup.setMinWidth(520);
         popup.setMinHeight(520);
+
+        // Εικονίδιο στο popup
+        DialogHelper.addIconToStage(popup);
 
         DatePicker calPicker = new DatePicker(LocalDate.now());
 
@@ -194,8 +185,10 @@ public class DoctorController implements Initializable {
             apptRows.getChildren().clear();
 
             if (appts.isEmpty()) {
-                Label empty = new Label("Δεν υπάρχουν ραντεβού αυτή την ημέρα.");
-                empty.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px;");
+                Label empty = new Label(
+                        "Δεν υπάρχουν ραντεβού αυτή την ημέρα.");
+                empty.setStyle(
+                        "-fx-text-fill: #94a3b8; -fx-font-size: 13px;");
                 apptRows.getChildren().add(empty);
                 return;
             }
@@ -244,27 +237,26 @@ public class DoctorController implements Initializable {
                         a.getStatus() == Appointment.Status.CANCELLED ||
                                 a.getStatus() == Appointment.Status.COMPLETED);
 
-                cancelBtn.setOnAction(ev -> {
-                    Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-                    confirm.setTitle("Ακύρωση");
-                    confirm.setHeaderText(
-                            "Ακύρωση ραντεβού " +
-                                    a.getTime().format(timeFmt) +
-                                    " — " + patientName + ";");
-                    confirm.setContentText("Είστε σίγουρος/η;");
-                    confirm.showAndWait().ifPresent(r -> {
-                        if (r == ButtonType.OK) {
-                            try {
-                                service.cancelAppointment(a.getId());
-                                calPicker.fireEvent(
-                                        new javafx.event.ActionEvent());
-                            } catch (Exception ex) {
-                                new Alert(Alert.AlertType.ERROR,
-                                        ex.getMessage()).showAndWait();
+                cancelBtn.setOnAction(ev ->
+                        DialogHelper.showConfirmation(
+                                "Ακύρωση",
+                                "Ακύρωση ραντεβού " +
+                                        a.getTime().format(timeFmt) +
+                                        " — " + patientName,
+                                "Είστε σίγουρος/η;"
+                        ).ifPresent(r -> {
+                            if (r == ButtonType.OK) {
+                                try {
+                                    service.cancelAppointment(a.getId());
+                                    calPicker.fireEvent(
+                                            new javafx.event.ActionEvent());
+                                } catch (Exception ex) {
+                                    DialogHelper.showError("MK Clinic",
+                                            "Σφάλμα", ex.getMessage());
+                                }
                             }
-                        }
-                    });
-                });
+                        })
+                );
 
                 HBox row = new HBox(10,
                         timeLabel, nameLabel, statusBadge, cancelBtn);

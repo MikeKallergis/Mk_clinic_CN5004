@@ -1,6 +1,10 @@
 package com.mkclinic.model;
 
+import java.util.Locale;
+
 public class Patient {
+
+    private static final Locale GR = new Locale("el", "GR");
 
     private final int id;
     private String firstName;
@@ -32,15 +36,10 @@ public class Patient {
     @Override
     public String toString() { return getFullName(); }
 
-    /**
-     * Case-insensitive search — works with both Greek uppercase/lowercase
-     * and Latin characters.
-     */
     public boolean matchesQuery(String query) {
         if (query == null || query.isBlank()) return true;
-        // Use Greek locale for correct uppercase conversion
-        String q = query.toLowerCase(new java.util.Locale("el", "GR"));
-        return getFullName().toLowerCase(new java.util.Locale("el", "GR")).contains(q)
+        String q = query.toLowerCase(GR);
+        return getFullName().toLowerCase(GR).contains(q)
                 || amka.contains(q)
                 || phone.contains(q);
     }

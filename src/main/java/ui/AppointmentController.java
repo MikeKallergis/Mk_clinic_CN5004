@@ -12,7 +12,6 @@ import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.net.URL;
 import java.time.LocalDate;
@@ -45,8 +44,6 @@ public class AppointmentController implements Initializable {
     private ClinicService service;
     private ObservableList<Appointment> allAppointments;
     private FilteredList<Appointment>   filteredAppointments;
-
-    // Tracks whether the user has picked a specific date to filter by
     private LocalDate selectedFilterDate = null;
 
     private static final String[][] DOCTOR_COLORS = {
@@ -106,16 +103,12 @@ public class AppointmentController implements Initializable {
     @FXML
     private void onDateOrDoctorChanged() {
         refreshTimeSlots();
-
-        // When user picks a date, also filter the table to show that day
         LocalDate picked = datePicker.getValue();
         if (picked != null) {
             selectedFilterDate = picked;
-            // Deactivate all tabs visually
             tabAll.getStyleClass().remove("active");
             tabToday.getStyleClass().remove("active");
             tabWeek.getStyleClass().remove("active");
-            // Apply filter
             filteredAppointments.setPredicate(
                     a -> a.getDate().equals(picked)
                             && a.getStatus() != Appointment.Status.COMPLETED);
@@ -185,11 +178,7 @@ public class AppointmentController implements Initializable {
             @Override
             protected void updateItem(Integer item, boolean empty) {
                 super.updateItem(item, empty);
-                if (empty) {
-                    setText(null);
-                } else {
-                    setText(String.valueOf(getIndex() + 1));
-                }
+                setText(empty ? null : String.valueOf(getIndex() + 1));
             }
         });
 
@@ -283,7 +272,6 @@ public class AppointmentController implements Initializable {
     // ── Form setup ────────────────────────────────────────────────────────────
 
     private void setupForm() {
-        // Show today's date by default
         datePicker.setValue(LocalDate.now());
         doctorCombo.setItems(
                 FXCollections.observableArrayList(service.getAllDoctors()));
@@ -302,8 +290,17 @@ public class AppointmentController implements Initializable {
                 .toList();
 
         allAppointments = FXCollections.observableArrayList(sorted);
-        filteredAppointments = new FilteredList<>(allAppointments,
-                a -> a.getStatus() != Appointment.Status.COMPLETED);
+
+        if (selectedFilterDate != null) {
+            final LocalDate filterDate = selectedFilterDate;
+            filteredAppointments = new FilteredList<>(allAppointments,
+                    a -> a.getDate().equals(filterDate)
+                            && a.getStatus() != Appointment.Status.COMPLETED);
+        } else {
+            filteredAppointments = new FilteredList<>(allAppointments,
+                    a -> a.getStatus() != Appointment.Status.COMPLETED);
+        }
+
         appointmentTable.setItems(filteredAppointments);
     }
 
@@ -366,7 +363,7 @@ public class AppointmentController implements Initializable {
 
         if (date == null || timeStr == null ||
                 doctor == null || patient == null) {
-            showAlert(Alert.AlertType.WARNING,
+            DialogHelper.showWarning("MK Clinic",
                     "Ελλιπή στοιχεία",
                     "Παρακαλώ συμπληρώστε όλα τα πεδία.");
             return;
@@ -380,17 +377,18 @@ public class AppointmentController implements Initializable {
             updateTopBar();
             refreshTimeSlots();
             clearForm();
-            playNotificationSound();
-            showNotificationPopup(
+            java.awt.Toolkit.getDefaultToolkit().beep();
+            DialogHelper.showAutoClose(
                     "Ραντεβού Κλείστηκε ✓",
                     patient.getFullName() + "\n" +
                             doctor.getName() + "\n" +
-                            date.format(DATE_FMT) + "  " + time);
+                            date.format(DATE_FMT) + "  " + time,
+                    3);
         } catch (IllegalStateException e) {
-            showAlert(Alert.AlertType.ERROR,
+            DialogHelper.showError("MK Clinic",
                     "Σύγκρουση Ραντεβού", e.getMessage());
         } catch (Exception e) {
-            showAlert(Alert.AlertType.ERROR,
+            DialogHelper.showError("MK Clinic",
                     "Σφάλμα", "Αδυναμία αποθήκευσης: " + e.getMessage());
         }
     }
@@ -402,16 +400,27 @@ public class AppointmentController implements Initializable {
         Appointment selected = appointmentTable
                 .getSelectionModel().getSelectedItem();
         if (selected == null) {
-            showAlert(Alert.AlertType.WARNING,
+            DialogHelper.showWarning("MK Clinic",
                     "Καμία επιλογή",
                     "Παρακαλώ επιλέξτε ένα ραντεβού από τον πίνακα.");
             return;
         }
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Ακύρωση Ραντεβού");
-        confirm.setHeaderText("Ακύρωση ραντεβού #" + selected.getId());
-        confirm.setContentText("Είστε σίγουρος/η;");
-        confirm.showAndWait().ifPresent(r -> {
+
+        String doctorName = service
+                .getDoctorById(selected.getDoctorId())
+                .map(Doctor::getName).orElse("—");
+        String patientName = service
+                .getPatientById(selected.getPatientId())
+                .map(Patient::getFullName).orElse("—");
+
+        DialogHelper.showConfirmation(
+                "Ακύρωση Ραντεβού",
+                "Ακύρωση ραντεβού\n" +
+                        "Ιατρός:   " + doctorName + "\n" +
+                        "Ασθενής:  " + patientName,
+                "Ημερομηνία: " + selected.getDate().format(DATE_FMT) +
+                        "   Ώρα: " + selected.getTime() + "\n\nΕίστε σίγουρος/η;"
+        ).ifPresent(r -> {
             if (r == ButtonType.OK) {
                 try {
                     service.cancelAppointment(selected.getId());
@@ -419,7 +428,7 @@ public class AppointmentController implements Initializable {
                     updateTopBar();
                     refreshTimeSlots();
                 } catch (Exception e) {
-                    showAlert(Alert.AlertType.ERROR,
+                    DialogHelper.showError("MK Clinic",
                             "Σφάλμα", e.getMessage());
                 }
             }
@@ -433,18 +442,28 @@ public class AppointmentController implements Initializable {
         Appointment selected = appointmentTable
                 .getSelectionModel().getSelectedItem();
         if (selected == null) {
-            showAlert(Alert.AlertType.WARNING,
+            DialogHelper.showWarning("MK Clinic",
                     "Καμία επιλογή",
                     "Παρακαλώ επιλέξτε ένα ραντεβού από τον πίνακα.");
             return;
         }
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Ολοκλήρωση");
-        confirm.setHeaderText("Ολοκλήρωση ραντεβού #" + selected.getId());
-        confirm.setContentText(
-                "Το ραντεβού θα αφαιρεθεί από τη λίστα\n" +
-                        "και θα καταχωρηθεί στο ιστορικό του ασθενή.");
-        confirm.showAndWait().ifPresent(r -> {
+
+        String doctorName = service
+                .getDoctorById(selected.getDoctorId())
+                .map(Doctor::getName).orElse("—");
+        String patientName = service
+                .getPatientById(selected.getPatientId())
+                .map(Patient::getFullName).orElse("—");
+
+        DialogHelper.showConfirmation(
+                "Ολοκλήρωση Ραντεβού",
+                "Ολοκλήρωση ραντεβού\n" +
+                        "Ιατρός:   " + doctorName + "\n" +
+                        "Ασθενής:  " + patientName,
+                "Ημερομηνία: " + selected.getDate().format(DATE_FMT) +
+                        "   Ώρα: " + selected.getTime() +
+                        "\n\nΤο ραντεβού θα μεταφερθεί στο ιστορικό.\nΕίστε σίγουρος/η;"
+        ).ifPresent(r -> {
             if (r == ButtonType.OK) {
                 try {
                     service.completeAppointment(selected.getId());
@@ -452,32 +471,11 @@ public class AppointmentController implements Initializable {
                     updateTopBar();
                     refreshTimeSlots();
                 } catch (Exception e) {
-                    showAlert(Alert.AlertType.ERROR,
+                    DialogHelper.showError("MK Clinic",
                             "Σφάλμα", e.getMessage());
                 }
             }
         });
-    }
-
-    // ── Notification ──────────────────────────────────────────────────────────
-
-    private void playNotificationSound() {
-        try {
-            java.awt.Toolkit.getDefaultToolkit().beep();
-        } catch (Exception ignored) {}
-    }
-
-    private void showNotificationPopup(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        javafx.animation.PauseTransition pause =
-                new javafx.animation.PauseTransition(
-                        javafx.util.Duration.seconds(3));
-        pause.setOnFinished(e -> alert.close());
-        alert.show();
-        pause.play();
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -487,14 +485,5 @@ public class AppointmentController implements Initializable {
         timeCombo.setValue(null);
         doctorCombo.setValue(null);
         patientCombo.setValue(null);
-    }
-
-    private void showAlert(Alert.AlertType type,
-                           String header, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle("MK Clinic");
-        alert.setHeaderText(header);
-        alert.setContentText(content);
-        alert.showAndWait();
     }
 }
