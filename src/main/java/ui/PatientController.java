@@ -14,6 +14,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
+import javafx.stage.Stage;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
@@ -43,6 +44,7 @@ public class PatientController implements Initializable {
     private ClinicService service;
     private ObservableList<Patient> allPatients;
     private FilteredList<Patient>   filteredPatients;
+    private Patient selectedPatient;
 
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -59,6 +61,8 @@ public class PatientController implements Initializable {
         detailPane.setManaged(false);
     }
 
+    // ── Patient list ──────────────────────────────────────────────────────────
+
     private void loadPatients() {
         allPatients      = FXCollections.observableArrayList(
                 service.getAllPatients());
@@ -74,9 +78,14 @@ public class PatientController implements Initializable {
     private void setupSelection() {
         patientList.getSelectionModel().selectedItemProperty()
                 .addListener((obs, old, selected) -> {
-                    if (selected != null) showDetail(selected);
+                    if (selected != null) {
+                        selectedPatient = selected;
+                        showDetail(selected);
+                    }
                 });
     }
+
+    // ── Detail panel ──────────────────────────────────────────────────────────
 
     private void showDetail(Patient p) {
         avatarInitials.setText(
@@ -98,8 +107,9 @@ public class PatientController implements Initializable {
         detailPane.setManaged(true);
     }
 
+    // ── History table ─────────────────────────────────────────────────────────
+
     private void setupHistoryTable() {
-        // Column resize policy — set in Java not FXML
         historyTable.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
@@ -124,8 +134,7 @@ public class PatientController implements Initializable {
                 super.updateItem(item, empty);
                 if (empty || getTableRow() == null ||
                         getTableRow().getItem() == null) {
-                    setGraphic(null);
-                    return;
+                    setGraphic(null); return;
                 }
                 Appointment a = (Appointment) getTableRow().getItem();
                 Label badge = new Label();
@@ -166,11 +175,16 @@ public class PatientController implements Initializable {
         });
     }
 
+    // ── Add patient ───────────────────────────────────────────────────────────
+
     @FXML
     private void addPatient() {
         Dialog<Patient> dialog = new Dialog<>();
         dialog.setTitle("Νέος Ασθενής");
         dialog.setHeaderText("Εισαγωγή στοιχείων νέου ασθενή");
+
+        Stage stage = (Stage) dialog.getDialogPane().getScene().getWindow();
+        IconHelper.applyIcon(stage);
 
         ButtonType saveBtn = new ButtonType(
                 "Αποθήκευση", ButtonBar.ButtonData.OK_DONE);
@@ -186,12 +200,19 @@ public class PatientController implements Initializable {
         TextField phone = new TextField();
         phone.setPromptText("Τηλέφωνο");
 
-        VBox form = new VBox(8, firstName, lastName, amka, phone);
+        VBox form = new VBox(8,
+                new Label("Όνομα:"),     firstName,
+                new Label("Επώνυμο:"),   lastName,
+                new Label("ΑΜΚΑ:"),      amka,
+                new Label("Τηλέφωνο:"), phone);
         form.setStyle("-fx-padding: 16;");
         dialog.getDialogPane().setContent(form);
+        dialog.setOnShown(e -> firstName.requestFocus());
 
         dialog.setResultConverter(btn -> {
-            if (btn == saveBtn) {
+            if (btn == saveBtn &&
+                    !firstName.getText().isBlank() &&
+                    !lastName.getText().isBlank()) {
                 return new Patient(0,
                         firstName.getText().trim().toUpperCase(),
                         lastName.getText().trim().toUpperCase(),
@@ -207,9 +228,109 @@ public class PatientController implements Initializable {
                         p.getFirstName(), p.getLastName(),
                         p.getAmka(), p.getPhone());
                 loadPatients();
+                DialogHelper.showInfo("MK Clinic", null,
+                        "Ο ασθενής προστέθηκε επιτυχώς.");
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR,
-                        "Σφάλμα: " + e.getMessage()).showAndWait();
+                DialogHelper.showError("MK Clinic",
+                        "Σφάλμα", e.getMessage());
+            }
+        });
+    }
+
+    // ── Edit patient ──────────────────────────────────────────────────────────
+
+    @FXML
+    private void editPatient() {
+        if (selectedPatient == null) return;
+
+        Dialog<Patient> dialog = new Dialog<>();
+        dialog.setTitle("Επεξεργασία Ασθενή");
+        dialog.setHeaderText("Επεξεργασία στοιχείων: " +
+                selectedPatient.getFullName());
+
+        Stage stage = (Stage) dialog.getDialogPane().getScene().getWindow();
+        IconHelper.applyIcon(stage);
+
+        ButtonType saveBtn = new ButtonType(
+                "Αποθήκευση", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes()
+                .addAll(saveBtn, ButtonType.CANCEL);
+
+        // Pre-fill with current values
+        TextField firstName = new TextField(selectedPatient.getFirstName());
+        TextField lastName  = new TextField(selectedPatient.getLastName());
+        TextField amka      = new TextField(selectedPatient.getAmka());
+        TextField phone     = new TextField(selectedPatient.getPhone());
+
+        VBox form = new VBox(8,
+                new Label("Όνομα:"),     firstName,
+                new Label("Επώνυμο:"),   lastName,
+                new Label("ΑΜΚΑ:"),      amka,
+                new Label("Τηλέφωνο:"), phone);
+        form.setStyle("-fx-padding: 16;");
+        dialog.getDialogPane().setContent(form);
+
+        dialog.setResultConverter(btn -> {
+            if (btn == saveBtn) {
+                return new Patient(
+                        selectedPatient.getId(),
+                        firstName.getText().trim().toUpperCase(),
+                        lastName.getText().trim().toUpperCase(),
+                        amka.getText().trim(),
+                        phone.getText().trim());
+            }
+            return null;
+        });
+
+        dialog.showAndWait().ifPresent(updated -> {
+            try {
+                service.updatePatient(updated);
+                loadPatients();
+                // Re-select and refresh detail
+                patientList.getItems().stream()
+                        .filter(p -> p.getId() == updated.getId())
+                        .findFirst()
+                        .ifPresent(p -> {
+                            patientList.getSelectionModel().select(p);
+                            selectedPatient = p;
+                            showDetail(p);
+                        });
+                DialogHelper.showInfo("MK Clinic", null,
+                        "Τα στοιχεία ενημερώθηκαν επιτυχώς.");
+            } catch (Exception e) {
+                DialogHelper.showError("MK Clinic",
+                        "Σφάλμα", e.getMessage());
+            }
+        });
+    }
+
+    // ── Delete patient ────────────────────────────────────────────────────────
+
+    @FXML
+    private void deletePatient() {
+        if (selectedPatient == null) return;
+
+        DialogHelper.showConfirmation(
+                "Διαγραφή Ασθενή",
+                "Διαγραφή: " + selectedPatient.getFullName(),
+                "Θα διαγραφούν επίσης όλα τα ραντεβού του ασθενή.\n" +
+                        "Είστε σίγουρος/η;"
+        ).ifPresent(r -> {
+            if (r == ButtonType.OK) {
+                try {
+                    service.deletePatient(selectedPatient.getId());
+                    selectedPatient = null;
+                    detailPane.setVisible(false);
+                    detailPane.setManaged(false);
+                    emptyDetail.setVisible(true);
+                    emptyDetail.setManaged(true);
+                    loadPatients();
+                    DialogHelper.showInfo("MK Clinic", null,
+                            "Ο ασθενής διαγράφηκε επιτυχώς.");
+                } catch (Exception e) {
+                    DialogHelper.showError("MK Clinic",
+                            "Σφάλμα", e.getMessage());
+                }
             }
         });
     }

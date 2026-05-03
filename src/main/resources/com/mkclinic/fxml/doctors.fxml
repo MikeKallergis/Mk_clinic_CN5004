@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.mkclinic.ui.DoctorController"
+      fx:controller="ui.DoctorController"
       style="-fx-background-color: #f0f4f8;">
 
     <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">

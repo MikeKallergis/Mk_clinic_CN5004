@@ -8,21 +8,19 @@
             stylesheets="@../css/clinic.css"
             prefWidth="960" prefHeight="640">
 
-    <!-- ── Sidebar ── -->
     <left>
         <VBox styleClass="sidebar" spacing="0">
 
-            <!-- Logo -->
             <VBox styleClass="sidebar-logo-pane" spacing="2">
                 <Label text="MK CLINIC"    styleClass="logo-label"/>
                 <Label text="ΔΙΑΧΕΙΡΙΣΗ ΚΛΙΝΙΚΗΣ" styleClass="logo-sub-label"/>
             </VBox>
 
-            <!-- Nav section label -->
-            <Label text="ΚΥΡΙΟ ΜΕΝΟΥ" styleClass="nav-section-label"
-                   VBox.vgrow="NEVER"/>
+            <Label text="ΚΥΡΙΟ ΜΕΝΟΥ" styleClass="nav-section-label"/>
 
-            <!-- Nav buttons -->
+            <Button fx:id="btnDashboard"    text="⬤  Dashboard"
+                    styleClass="nav-button"
+                    onAction="#showDashboard"/>
             <Button fx:id="btnDoctors"      text="⬤  Ιατροί"
                     styleClass="nav-button"
                     onAction="#showDoctors"/>
@@ -30,24 +28,20 @@
                     styleClass="nav-button"
                     onAction="#showPatients"/>
             <Button fx:id="btnAppointments" text="⬤  Ραντεβού"
-                    styleClass="nav-button, active"
+                    styleClass="nav-button"
                     onAction="#showAppointments"/>
             <Button fx:id="btnSearch"       text="⬤  Αναζήτηση"
                     styleClass="nav-button"
                     onAction="#showSearch"/>
 
-            <!-- Spacer pushes exit to bottom -->
             <Region VBox.vgrow="ALWAYS"/>
-
             <Separator style="-fx-background-color: rgba(255,255,255,0.08);"/>
-
             <Button text="↩  Έξοδος"
                     styleClass="exit-button"
                     onAction="#exitApp"/>
         </VBox>
     </left>
 
-    <!-- ── Content area — swapped by MainController ── -->
     <center>
         <StackPane fx:id="contentArea" styleClass="content-area"/>
     </center>

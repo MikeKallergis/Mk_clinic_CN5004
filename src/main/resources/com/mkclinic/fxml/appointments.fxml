@@ -7,7 +7,6 @@
       fx:controller="com.mkclinic.ui.AppointmentController"
       style="-fx-background-color: #f0f4f8;">
 
-    <!-- ── Top bar ── -->
     <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
         <Label text="Ραντεβού" styleClass="topbar-title"/>
         <Region HBox.hgrow="ALWAYS"/>
@@ -18,10 +17,8 @@
 
     <VBox spacing="12" style="-fx-padding: 0 16 16 16;" VBox.vgrow="ALWAYS">
 
-        <!-- ── Main card ── -->
         <VBox styleClass="card" VBox.vgrow="ALWAYS">
 
-            <!-- ── Card header: τίτλος + φόρμα νέου ραντεβού + tabs ── -->
             <VBox styleClass="card-header" spacing="10">
 
                 <!-- Γραμμή 1: Τίτλος + Filter tabs -->
@@ -29,19 +26,26 @@
                     <Label text="Προγραμματισμένα Ραντεβού"
                            styleClass="card-header-title"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="tabAll"   text="Όλα"
+                    <Button fx:id="tabAll"       text="Όλα"
                             styleClass="filter-tab, active"
                             onAction="#filterAll"/>
-                    <Button fx:id="tabToday" text="Σήμερα"
+                    <Button fx:id="tabToday"     text="Σήμερα"
                             styleClass="filter-tab"
                             onAction="#filterToday"/>
-                    <Button fx:id="tabWeek"  text="Εβδομάδα"
+                    <Button fx:id="tabWeek"      text="Εβδομάδα"
                             styleClass="filter-tab"
                             onAction="#filterWeek"/>
+                    <Button fx:id="tabCompleted" text="✓ Ολοκληρωμένα"
+                            styleClass="filter-tab"
+                            onAction="#filterCompleted"/>
+                    <Button fx:id="tabCancelled" text="✗ Ακυρωμένα"
+                            styleClass="filter-tab"
+                            onAction="#filterCancelled"/>
                 </HBox>
 
-                <!-- Γραμμή 2: Νέο Ραντεβού form -->
-                <HBox spacing="8" alignment="CENTER_LEFT">
+                <!-- Γραμμή 2: Φόρμα νέου ραντεβού -->
+                <HBox spacing="8" alignment="CENTER_LEFT"
+                      fx:id="formRow">
 
                     <VBox spacing="3">
                         <Label text="ΗΜΕΡΟΜΗΝΙΑ"
@@ -110,8 +114,7 @@
                     </VBox>
 
                     <VBox spacing="3">
-                        <Label text=" "
-                               style="-fx-font-size: 9px;"/>
+                        <Label text=" " style="-fx-font-size: 9px;"/>
                         <HBox spacing="6">
                             <Button text="Προγραμματισμός"
                                     styleClass="btn-primary"
@@ -128,7 +131,6 @@
                 </HBox>
             </VBox>
 
-            <!-- ── Table ── -->
             <TableView fx:id="appointmentTable"
                        styleClass="table-view"
                        VBox.vgrow="ALWAYS">
@@ -145,9 +147,12 @@
                                  prefWidth="190"/>
                     <TableColumn fx:id="colStatus"  text="ΚΑΤΑΣΤΑΣΗ"
                                  prefWidth="130"/>
+                    <TableColumn fx:id="colNotes" text="ΣΗΜΕΙΩΣΕΙΣ"
+                                 prefWidth="160"/>
                 </columns>
                 <placeholder>
-                    <Label text="Δεν υπάρχουν ραντεβού."
+                    <Label fx:id="tablePlaceholder"
+                           text="Δεν υπάρχουν ραντεβού."
                            style="-fx-text-fill: #94a3b8;
                                   -fx-font-size: 13px;"/>
                 </placeholder>

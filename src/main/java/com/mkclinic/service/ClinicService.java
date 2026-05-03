@@ -47,17 +47,15 @@ public class ClinicService {
 
     // ── Doctors ───────────────────────────────────────────────────────────────
 
-    public List<Doctor>      getAllDoctors()       { return doctorRepo.findAll(); }
-    public Optional<Doctor>  getDoctorById(int id) { return doctorRepo.findById(id); }
+    public List<Doctor>     getAllDoctors()       { return doctorRepo.findAll(); }
+    public Optional<Doctor> getDoctorById(int id) { return doctorRepo.findById(id); }
 
     public void addDoctor(String name, String specialty) throws IOException {
         int id = doctorRepo.nextId();
-        // Store in uppercase for consistency
         doctorRepo.add(new Doctor(
                 id,
                 name.trim().toUpperCase(GR),
-                specialty.trim().toUpperCase(GR)
-        ));
+                specialty.trim().toUpperCase(GR)));
         doctorRepo.save();
     }
 
@@ -74,9 +72,25 @@ public class ClinicService {
                 firstName.trim().toUpperCase(GR),
                 lastName.trim().toUpperCase(GR),
                 amka.trim(),
-                phone.trim()
-        ));
+                phone.trim()));
         patientRepo.save();
+    }
+
+    public void updatePatient(Patient updated) throws IOException {
+        patientRepo.findById(updated.getId()).ifPresent(p -> {
+            p.setFirstName(updated.getFirstName());
+            p.setLastName(updated.getLastName());
+            p.setAmka(updated.getAmka());
+            p.setPhone(updated.getPhone());
+        });
+        patientRepo.save();
+    }
+
+    public void deletePatient(int patientId) throws IOException {
+        patientRepo.remove(patientId);
+        appointmentRepo.removeByPatient(patientId);
+        patientRepo.save();
+        appointmentRepo.save();
     }
 
     // ── Appointments ──────────────────────────────────────────────────────────
@@ -124,7 +138,7 @@ public class ClinicService {
                 .collect(Collectors.toSet());
     }
 
-    // ── Conflict detection ────────────────────────────────────────────────────
+    // ── Conflict ──────────────────────────────────────────────────────────────
 
     public boolean hasConflict(int doctorId, LocalDate date, LocalTime time) {
         return appointmentRepo.findByDoctor(doctorId).stream()
@@ -141,15 +155,16 @@ public class ClinicService {
             throws IOException {
         if (hasConflict(doctorId, date, time)) {
             Doctor doctor = doctorRepo.findById(doctorId)
-                    .orElseThrow(() -> new IllegalArgumentException("Doctor not found"));
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("Doctor not found"));
             throw new IllegalStateException(
                     "Ο/Η " + doctor.getName() +
-                            " έχει ήδη ραντεβού κοντά στις " + time + " την " + date + "."
-            );
+                            " έχει ήδη ραντεβού κοντά στις " + time +
+                            " την " + date + ".");
         }
         int id = appointmentRepo.nextId();
         Appointment appt = new Appointment(
-                id, date, time, patientId, doctorId, Status.CONFIRMED);
+                id, date, time, patientId, doctorId, Status.CONFIRMED, "");
         appointmentRepo.add(appt);
         appointmentRepo.save();
         return appt;
@@ -169,7 +184,16 @@ public class ClinicService {
         appointmentRepo.save();
     }
 
-    // ── Search — case-insensitive, Greek + Latin ──────────────────────────────
+    // ── Notes ─────────────────────────────────────────────────────────────────
+
+    public void updateAppointmentNotes(int appointmentId, String notes)
+            throws IOException {
+        appointmentRepo.findById(appointmentId)
+                .ifPresent(a -> a.setNotes(notes));
+        appointmentRepo.save();
+    }
+
+    // ── Search ────────────────────────────────────────────────────────────────
 
     public List<Patient> searchPatients(String query) {
         return patientRepo.findAll().stream()
@@ -179,11 +203,8 @@ public class ClinicService {
 
     public List<Doctor> searchDoctors(String query) {
         if (query == null || query.isBlank()) return doctorRepo.findAll();
-        String q = query.toLowerCase(GR);
         return doctorRepo.findAll().stream()
-                .filter(d ->
-                        d.getName().toLowerCase(GR).contains(q) ||
-                                d.getSpecialty().toLowerCase(GR).contains(q))
+                .filter(d -> d.matchesQuery(query))
                 .toList();
     }
 }

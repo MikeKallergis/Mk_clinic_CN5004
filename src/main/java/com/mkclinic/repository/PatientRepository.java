@@ -22,6 +22,8 @@ public class PatientRepository {
         System.out.println("PatientRepository path: " + this.filePath);
     }
 
+    // ── Load ──────────────────────────────────────────────────────────────────
+
     public void load() throws IOException, CsvException {
         patients.clear();
         File file = new File(filePath);
@@ -48,12 +50,14 @@ public class PatientRepository {
         System.out.println("Loaded " + patients.size() + " patients.");
     }
 
+    // ── Save ──────────────────────────────────────────────────────────────────
+
     public void save() throws IOException {
         try (CSVWriter writer = new CSVWriter(
                 new OutputStreamWriter(
                         new FileOutputStream(filePath), StandardCharsets.UTF_8))) {
             writer.writeNext(new String[]{
-                    "id","firstName","lastName","amka","phone"});
+                    "id", "firstName", "lastName", "amka", "phone"});
             for (Patient p : patients) {
                 writer.writeNext(new String[]{
                         String.valueOf(p.getId()),
@@ -66,12 +70,29 @@ public class PatientRepository {
         }
     }
 
-    public List<Patient>     findAll()        { return new ArrayList<>(patients); }
-    public Optional<Patient> findById(int id) {
-        return patients.stream().filter(p -> p.getId() == id).findFirst();
+    // ── Queries ───────────────────────────────────────────────────────────────
+
+    public List<Patient> findAll() {
+        return new ArrayList<>(patients);
     }
-    public void add(Patient p)               { patients.add(p); }
-    public int  nextId()                     {
-        return patients.stream().mapToInt(Patient::getId).max().orElse(0) + 1;
+
+    public Optional<Patient> findById(int id) {
+        return patients.stream()
+                .filter(p -> p.getId() == id)
+                .findFirst();
+    }
+
+    public void add(Patient patient) {
+        patients.add(patient);
+    }
+
+    public void remove(int id) {
+        patients.removeIf(p -> p.getId() == id);
+    }
+
+    public int nextId() {
+        return patients.stream()
+                .mapToInt(Patient::getId)
+                .max().orElse(0) + 1;
     }
 }

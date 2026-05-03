@@ -1,4 +1,4 @@
-package com.mkclinic.ui;
+package ui;
 
 import com.mkclinic.MainApp;
 import com.mkclinic.model.Appointment;
@@ -102,7 +102,7 @@ public class DoctorController implements Initializable {
         // Εικονίδιο στο dialog
         Stage dialogStage = (Stage) dialog.getDialogPane()
                 .getScene().getWindow();
-        IconHelper.applyIcon(dialogStage);
+        com.mkclinic.ui.IconHelper.applyIcon(dialogStage);
 
         ButtonType saveBtn = new ButtonType(
                 "Αποθήκευση", ButtonBar.ButtonData.OK_DONE);
@@ -136,10 +136,10 @@ public class DoctorController implements Initializable {
             try {
                 service.addDoctor(d.getName(), d.getSpecialty());
                 loadDoctors();
-                DialogHelper.showInfo("MK Clinic", null,
+                com.mkclinic.ui.DialogHelper.showInfo("MK Clinic", null,
                         "Ο ιατρός προστέθηκε επιτυχώς.");
             } catch (Exception e) {
-                DialogHelper.showError("MK Clinic",
+                com.mkclinic.ui.DialogHelper.showError("MK Clinic",
                         "Σφάλμα", e.getMessage());
             }
         });
@@ -155,7 +155,7 @@ public class DoctorController implements Initializable {
         popup.setMinHeight(520);
 
         // Εικονίδιο στο popup
-        DialogHelper.addIconToStage(popup);
+        com.mkclinic.ui.DialogHelper.addIconToStage(popup);
 
         DatePicker calPicker = new DatePicker(LocalDate.now());
 
@@ -238,7 +238,7 @@ public class DoctorController implements Initializable {
                                 a.getStatus() == Appointment.Status.COMPLETED);
 
                 cancelBtn.setOnAction(ev ->
-                        DialogHelper.showConfirmation(
+                        com.mkclinic.ui.DialogHelper.showConfirmation(
                                 "Ακύρωση",
                                 "Ακύρωση ραντεβού " +
                                         a.getTime().format(timeFmt) +
@@ -251,7 +251,7 @@ public class DoctorController implements Initializable {
                                     calPicker.fireEvent(
                                             new javafx.event.ActionEvent());
                                 } catch (Exception ex) {
-                                    DialogHelper.showError("MK Clinic",
+                                    com.mkclinic.ui.DialogHelper.showError("MK Clinic",
                                             "Σφάλμα", ex.getMessage());
                                 }
                             }

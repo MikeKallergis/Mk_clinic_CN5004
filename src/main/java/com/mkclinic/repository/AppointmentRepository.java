@@ -40,16 +40,19 @@ public class AppointmentRepository {
                 String[] r = rows.get(i);
                 if (r.length < 6) continue;
                 try {
+                    String notes = r.length > 6 ? r[6].trim() : "";
                     appointments.add(new Appointment(
                             Integer.parseInt(r[0].trim()),
                             LocalDate.parse(r[1].trim()),
                             LocalTime.parse(r[2].trim()),
                             Integer.parseInt(r[3].trim()),
                             Integer.parseInt(r[4].trim()),
-                            Status.valueOf(r[5].trim())
+                            Status.valueOf(r[5].trim()),
+                            notes
                     ));
                 } catch (Exception e) {
-                    System.err.println("Skipping bad row " + i + ": " + e.getMessage());
+                    System.err.println(
+                            "Skipping bad row " + i + ": " + e.getMessage());
                 }
             }
         }
@@ -61,7 +64,7 @@ public class AppointmentRepository {
                 new OutputStreamWriter(
                         new FileOutputStream(filePath), StandardCharsets.UTF_8))) {
             writer.writeNext(new String[]{
-                    "id","date","time","patientId","doctorId","status"});
+                    "id","date","time","patientId","doctorId","status","notes"});
             for (Appointment a : appointments) {
                 writer.writeNext(new String[]{
                         String.valueOf(a.getId()),
@@ -69,7 +72,8 @@ public class AppointmentRepository {
                         a.getTime().toString(),
                         String.valueOf(a.getPatientId()),
                         String.valueOf(a.getDoctorId()),
-                        a.getStatus().name()
+                        a.getStatus().name(),
+                        a.getNotes()
                 });
             }
         }
@@ -94,12 +98,12 @@ public class AppointmentRepository {
     }
     public List<Appointment> findByDate(LocalDate date) {
         return appointments.stream()
-                .filter(a -> a.getDate().equals(date))
-                .toList();
+                .filter(a -> a.getDate().equals(date)).toList();
     }
-    public void add(Appointment a)  { appointments.add(a); }
-    public void remove(int id)      { appointments.removeIf(a -> a.getId() == id); }
-    public int  nextId()            {
+    public void add(Appointment a)       { appointments.add(a); }
+    public void remove(int id)           { appointments.removeIf(a -> a.getId() == id); }
+    public void removeByPatient(int pid) { appointments.removeIf(a -> a.getPatientId() == pid); }
+    public int nextId() {
         return appointments.stream()
                 .mapToInt(Appointment::getId).max().orElse(0) + 1;
     }

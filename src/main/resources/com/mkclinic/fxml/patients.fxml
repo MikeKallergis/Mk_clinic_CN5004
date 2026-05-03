@@ -21,6 +21,7 @@
                       -fx-padding: 16;
                       -fx-box-border: transparent;">
 
+        <!-- Master list -->
         <VBox styleClass="card" minWidth="200">
             <HBox styleClass="card-header">
                 <TextField fx:id="patientSearch"
@@ -34,16 +35,22 @@
                       VBox.vgrow="ALWAYS"/>
         </VBox>
 
+        <!-- Detail panel -->
         <VBox styleClass="card" VBox.vgrow="ALWAYS">
+
+            <!-- Empty state -->
             <VBox fx:id="emptyDetail"
                   alignment="CENTER"
-                  VBox.vgrow="ALWAYS"
-                  spacing="8">
+                  VBox.vgrow="ALWAYS" spacing="8">
                 <Label text="Επιλέξτε ασθενή από τη λίστα"
-                       style="-fx-text-fill: #94a3b8; -fx-font-size: 13px;"/>
+                       style="-fx-text-fill: #94a3b8;
+                              -fx-font-size: 13px;"/>
             </VBox>
 
+            <!-- Detail -->
             <VBox fx:id="detailPane" spacing="0" VBox.vgrow="ALWAYS">
+
+                <!-- Header: avatar + name + edit button -->
                 <HBox styleClass="card-header" spacing="12"
                       alignment="CENTER_LEFT">
                     <StackPane>
@@ -55,14 +62,21 @@
                                       -fx-font-weight: bold;
                                       -fx-font-size: 14px;"/>
                     </StackPane>
-                    <VBox spacing="2">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <Label fx:id="detailName"
                                styleClass="detail-name-label"/>
                         <Label fx:id="detailAmka"
                                styleClass="detail-sub-label"/>
                     </VBox>
+                    <Button text="✎ Επεξεργασία"
+                            styleClass="btn-ghost"
+                            onAction="#editPatient"/>
+                    <Button text="✕ Διαγραφή"
+                            styleClass="btn-danger"
+                            onAction="#deletePatient"/>
                 </HBox>
 
+                <!-- Fields -->
                 <VBox spacing="12" style="-fx-padding: 16;">
                     <HBox spacing="40">
                         <VBox spacing="2">

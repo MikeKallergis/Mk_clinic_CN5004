@@ -12,6 +12,7 @@
 
     <VBox spacing="16" style="-fx-padding: 16;" VBox.vgrow="ALWAYS">
 
+        <!-- Search bar + toggle buttons -->
         <HBox spacing="8" alignment="CENTER_LEFT">
             <TextField fx:id="searchField"
                        styleClass="search-field"
@@ -26,10 +27,29 @@
                           styleClass="filter-tab"/>
         </HBox>
 
-        <HBox spacing="8">
+        <!-- Dropdown ComboBox — εμφανίζεται ανάλογα με το toggle -->
+        <HBox spacing="8" alignment="CENTER_LEFT">
             <Label fx:id="countLabel" styleClass="stat-pill"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <VBox spacing="3">
+                <Label fx:id="dropdownLabel"
+                       text="Ή επιλέξτε από τη λίστα:"
+                       style="-fx-font-size: 10px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #64748b;"/>
+                <ComboBox fx:id="browseCombo"
+                          prefWidth="280"
+                          promptText="Επιλέξτε από τη λίστα..."
+                          style="-fx-background-color: white;
+                                 -fx-border-color: #e2e8f0;
+                                 -fx-border-width: 0.5;
+                                 -fx-border-radius: 6;
+                                 -fx-background-radius: 6;
+                                 -fx-pref-height: 34px;"/>
+            </VBox>
         </HBox>
 
+        <!-- Results -->
         <VBox styleClass="card" VBox.vgrow="ALWAYS">
             <HBox styleClass="card-header">
                 <Label text="Αποτελέσματα"
@@ -39,7 +59,7 @@
                       styleClass="list-view"
                       VBox.vgrow="ALWAYS">
                 <placeholder>
-                    <Label text="Πληκτρολογήστε για αναζήτηση..."
+                    <Label text="Πληκτρολογήστε ή επιλέξτε από τη λίστα..."
                            style="-fx-text-fill: #94a3b8;
                                   -fx-font-size: 13px;"/>
                 </placeholder>
