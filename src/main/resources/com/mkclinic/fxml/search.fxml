@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.mkclinic.ui.SearchController"
+      style="-fx-background-color: #f0f4f8;">
+
+    <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+        <Label text="Αναζήτηση" styleClass="topbar-title"/>
+    </HBox>
+
+    <VBox spacing="16" style="-fx-padding: 16;" VBox.vgrow="ALWAYS">
+
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <TextField fx:id="searchField"
+                       styleClass="search-field"
+                       promptText="Αναζήτηση..."
+                       HBox.hgrow="ALWAYS"/>
+            <ToggleButton fx:id="togglePatients"
+                          text="Ασθενείς"
+                          styleClass="filter-tab"
+                          selected="true"/>
+            <ToggleButton fx:id="toggleDoctors"
+                          text="Ιατροί"
+                          styleClass="filter-tab"/>
+        </HBox>
+
+        <HBox spacing="8">
+            <Label fx:id="countLabel" styleClass="stat-pill"/>
+        </HBox>
+
+        <VBox styleClass="card" VBox.vgrow="ALWAYS">
+            <HBox styleClass="card-header">
+                <Label text="Αποτελέσματα"
+                       styleClass="card-header-title"/>
+            </HBox>
+            <ListView fx:id="resultList"
+                      styleClass="list-view"
+                      VBox.vgrow="ALWAYS">
+                <placeholder>
+                    <Label text="Πληκτρολογήστε για αναζήτηση..."
+                           style="-fx-text-fill: #94a3b8;
+                                  -fx-font-size: 13px;"/>
+                </placeholder>
+            </ListView>
+        </VBox>
+    </VBox>
+</VBox>

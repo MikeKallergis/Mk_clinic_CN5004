@@ -1,0 +1,579 @@
+/* ═══════════════════════════════════════════════════════════════
+   MK CLINIC — Master Stylesheet
+   Applies to the entire application via scene.getStylesheets()
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Color Tokens ────────────────────────────────────────────── */
+.root {
+    -fx-primary:           #0f2b4a;
+    -fx-primary-light:     #1a3d6b;
+    -fx-accent:            #1d4ed8;
+    -fx-accent-hover:      #1e40af;
+    -fx-success:           #16a34a;
+    -fx-warning:           #d97706;
+    -fx-danger:            #dc2626;
+    -fx-surface:           #ffffff;
+    -fx-surface-secondary: #f8fafc;
+    -fx-border-color-base: #e2e8f0;
+    -fx-text-primary:      #0f172a;
+    -fx-text-secondary:    #64748b;
+    -fx-text-hint:         #94a3b8;
+    -fx-font-family:       "Segoe UI";
+}
+
+/* ── Base ────────────────────────────────────────────────────── */
+.label {
+    -fx-font-family: "Segoe UI";
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════════════════ */
+.sidebar {
+    -fx-background-color: #0f2b4a;
+    -fx-min-width: 200px;
+    -fx-max-width: 200px;
+}
+
+.sidebar-logo-pane {
+    -fx-background-color: #0a2040;
+    -fx-padding: 20 16 16 16;
+}
+
+.logo-label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Segoe UI";
+}
+
+.logo-sub-label {
+    -fx-text-fill: rgba(255,255,255,0.35);
+    -fx-font-size: 9px;
+    -fx-font-family: "Segoe UI";
+}
+
+.nav-section-label {
+    -fx-text-fill: rgba(255,255,255,0.3);
+    -fx-font-size: 9px;
+    -fx-font-family: "Segoe UI";
+    -fx-padding: 12 12 4 12;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: rgba(255,255,255,0.55);
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI";
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 12 10 16;
+    -fx-cursor: hand;
+    -fx-pref-width: 200px;
+    -fx-background-radius: 0;
+}
+
+.nav-button:hover {
+    -fx-background-color: rgba(255,255,255,0.07);
+    -fx-text-fill: white;
+}
+
+.nav-button.active {
+    -fx-background-color: rgba(59,130,246,0.2);
+    -fx-text-fill: #93c5fd;
+    -fx-border-color: transparent transparent transparent #3b82f6;
+    -fx-border-width: 0 0 0 3;
+}
+
+.exit-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: rgba(255,255,255,0.3);
+    -fx-font-size: 12px;
+    -fx-font-family: "Segoe UI";
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 12 10 16;
+    -fx-cursor: hand;
+    -fx-pref-width: 200px;
+    -fx-background-radius: 0;
+}
+
+.exit-button:hover {
+    -fx-background-color: rgba(220,38,38,0.15);
+    -fx-text-fill: #f87171;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════════════════════════ */
+.topbar {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #e2e8f0 transparent;
+    -fx-border-width: 0 0 0.5 0;
+    -fx-padding: 0 20 0 20;
+    -fx-min-height: 52px;
+    -fx-max-height: 52px;
+}
+
+.topbar-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+    -fx-font-family: "Segoe UI";
+}
+
+.date-badge {
+    -fx-background-color: #eff6ff;
+    -fx-text-fill: #1d4ed8;
+    -fx-font-size: 11px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-weight: bold;
+    -fx-padding: 4 12 4 12;
+    -fx-background-radius: 20;
+}
+
+.stat-pill {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-text-fill: #64748b;
+    -fx-font-size: 11px;
+    -fx-font-family: "Segoe UI";
+    -fx-padding: 4 10 4 10;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTENT AREA
+═══════════════════════════════════════════════════════════════ */
+.content-area {
+    -fx-background-color: #f0f4f8;
+    -fx-padding: 16;
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.card-header {
+    -fx-border-color: transparent transparent #e2e8f0 transparent;
+    -fx-border-width: 0 0 0.5 0;
+    -fx-padding: 12 16 12 16;
+}
+
+.card-header-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+    -fx-font-family: "Segoe UI";
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════════════════════ */
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: transparent transparent #e2e8f0 transparent;
+    -fx-border-width: 0 0 0.5 0;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748b;
+    -fx-font-family: "Segoe UI";
+    -fx-padding: 8 14 8 14;
+}
+
+.table-view .table-cell {
+    -fx-font-size: 12px;
+    -fx-text-fill: #0f172a;
+    -fx-font-family: "Segoe UI";
+    -fx-padding: 10 14 10 14;
+    -fx-border-color: transparent transparent #f1f5f9 transparent;
+    -fx-border-width: 0 0 0.5 0;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #f8fafc;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #eff6ff;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: #1e40af;
+}
+
+/* Conflict row — doctor double-booked */
+.row-conflict {
+    -fx-background-color: #fff7ed;
+}
+
+.row-conflict .table-cell {
+    -fx-text-fill: #9a3412;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STATUS BADGES  (set via TableCell in controller)
+═══════════════════════════════════════════════════════════════ */
+.badge {
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 4;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Segoe UI";
+}
+
+.badge-confirmed {
+    -fx-background-color: #f0fdf4;
+    -fx-text-fill: #166534;
+}
+
+.badge-pending {
+    -fx-background-color: #fff7ed;
+    -fx-text-fill: #9a3412;
+}
+
+.badge-cancelled {
+    -fx-background-color: #fef2f2;
+    -fx-text-fill: #991b1b;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FORM FIELDS
+═══════════════════════════════════════════════════════════════ */
+.field-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748b;
+    -fx-font-family: "Segoe UI";
+}
+
+.text-field,
+.password-field {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 12px;
+    -fx-font-family: "Segoe UI";
+    -fx-pref-height: 34px;
+    -fx-padding: 0 10 0 10;
+    -fx-text-fill: #0f172a;
+}
+
+.text-field:focused,
+.password-field:focused {
+    -fx-border-color: #1d4ed8;
+    -fx-border-width: 1;
+}
+
+.combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 12px;
+    -fx-font-family: "Segoe UI";
+    -fx-pref-height: 34px;
+}
+
+.combo-box:focused {
+    -fx-border-color: #1d4ed8;
+    -fx-border-width: 1;
+}
+
+.combo-box .list-cell {
+    -fx-font-size: 12px;
+    -fx-font-family: "Segoe UI";
+    -fx-text-fill: #0f172a;
+    -fx-padding: 4 10 4 10;
+}
+
+.date-picker {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-pref-height: 34px;
+}
+
+.date-picker:focused {
+    -fx-border-color: #1d4ed8;
+}
+
+.date-picker .text-field {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════════════════ */
+.btn-primary {
+    -fx-background-color: #1d4ed8;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Segoe UI";
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-pref-height: 34px;
+    -fx-padding: 0 16 0 16;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #1e40af;
+}
+
+.btn-primary:pressed {
+    -fx-background-color: #1e3a8a;
+}
+
+.btn-danger {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #b91c1c;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Segoe UI";
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-pref-height: 34px;
+    -fx-padding: 0 16 0 16;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #fecaca;
+}
+
+.btn-ghost {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #475569;
+    -fx-font-size: 12px;
+    -fx-font-family: "Segoe UI";
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-pref-height: 34px;
+    -fx-padding: 0 16 0 16;
+    -fx-cursor: hand;
+}
+
+.btn-ghost:hover {
+    -fx-background-color: #e2e8f0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILTER TABS  (Όλα / Σήμερα / Εβδομάδα)
+═══════════════════════════════════════════════════════════════ */
+.filter-tab {
+    -fx-background-color: transparent;
+    -fx-text-fill: #64748b;
+    -fx-font-size: 11px;
+    -fx-font-family: "Segoe UI";
+    -fx-background-radius: 4;
+    -fx-padding: 4 10 4 10;
+    -fx-cursor: hand;
+}
+
+.filter-tab:hover {
+    -fx-background-color: #f1f5f9;
+}
+
+.filter-tab.active {
+    -fx-background-color: #eff6ff;
+    -fx-text-fill: #1d4ed8;
+    -fx-font-weight: bold;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SEARCH BAR
+═══════════════════════════════════════════════════════════════ */
+.search-field {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI";
+    -fx-pref-height: 38px;
+    -fx-padding: 0 14 0 14;
+    -fx-prompt-text-fill: #94a3b8;
+}
+
+.search-field:focused {
+    -fx-border-color: #1d4ed8;
+    -fx-border-width: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PATIENT / DOCTOR LIST (master panel)
+═══════════════════════════════════════════════════════════════ */
+.list-view {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 4;
+}
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 10 12 10 12;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI";
+    -fx-text-fill: #0f172a;
+}
+
+.list-cell:hover {
+    -fx-background-color: #f8fafc;
+}
+
+.list-cell:selected {
+    -fx-background-color: #eff6ff;
+    -fx-text-fill: #1e40af;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DETAIL PANEL (patient / doctor record)
+═══════════════════════════════════════════════════════════════ */
+.detail-name-label {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+    -fx-font-family: "Segoe UI";
+}
+
+.detail-sub-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748b;
+    -fx-font-family: "Segoe UI";
+}
+
+.detail-field-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #94a3b8;
+    -fx-font-family: "Segoe UI";
+}
+
+.detail-field-value {
+    -fx-font-size: 13px;
+    -fx-text-fill: #0f172a;
+    -fx-font-family: "Segoe UI";
+}
+
+.avatar-circle {
+    -fx-fill: #dbeafe;
+}
+
+.avatar-text {
+    -fx-fill: #1e40af;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Segoe UI";
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DIALOG / ALERT overrides
+═══════════════════════════════════════════════════════════════ */
+.dialog-pane {
+    -fx-background-color: white;
+    -fx-font-family: "Segoe UI";
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: #f8fafc;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.dialog-pane .content.label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475569;
+    -fx-wrap-text: true;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLL BAR — minimal styling
+═══════════════════════════════════════════════════════════════ */
+.scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb {
+    -fx-background-color: #cbd5e1;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #94a3b8;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+.badge-completed {
+    -fx-background-color: #f0f9ff;
+    -fx-text-fill: #0369a1;
+}
+/* ── ComboBox dropdown list — always white background ── */
+.combo-box-popup .list-view {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0.5;
+    -fx-effect: null;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: white;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 12px;
+    -fx-padding: 6 10 6 10;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #0f172a;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #eff6ff;
+    -fx-text-fill: #1d4ed8;
+}
+
+/* ── ComboBox button (selected value display) ── */
+.combo-box .list-cell {
+    -fx-background-color: white;
+    -fx-text-fill: #0f172a;
+}

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.mkclinic.ui.DoctorController"
+      style="-fx-background-color: #f0f4f8;">
+
+    <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+        <Label text="Ιατροί" styleClass="topbar-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="doctorCountLabel" styleClass="stat-pill"/>
+        <Button text="+ Νέος Ιατρός"
+                styleClass="btn-primary"
+                onAction="#addDoctor"/>
+    </HBox>
+
+    <VBox spacing="12" style="-fx-padding: 16;" VBox.vgrow="ALWAYS">
+
+        <TextField fx:id="doctorSearch"
+                   styleClass="search-field"
+                   promptText="Αναζήτηση με όνομα ή ειδικότητα..."/>
+
+        <VBox styleClass="card" VBox.vgrow="ALWAYS">
+            <TableView fx:id="doctorTable"
+                       styleClass="table-view"
+                       VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="dColId"
+                                 text="#"
+                                 prefWidth="50"/>
+                    <TableColumn fx:id="dColName"
+                                 text="ΟΝΟΜΑ"
+                                 prefWidth="230"/>
+                    <TableColumn fx:id="dColSpecialty"
+                                 text="ΕΙΔΙΚΟΤΗΤΑ"
+                                 prefWidth="180"/>
+                    <TableColumn fx:id="dColAppCount"
+                                 text="ΡΑΝΤΕΒΟΥ"
+                                 prefWidth="100"/>
+                    <TableColumn fx:id="dColCalendar"
+                                 text="ΗΜΕΡΟΛΟΓΙΟ"
+                                 prefWidth="120"/>
+                </columns>
+                <placeholder>
+                    <Label text="Δεν βρέθηκαν ιατροί."
+                           style="-fx-text-fill: #94a3b8;
+                                  -fx-font-size: 13px;"/>
+                </placeholder>
+            </TableView>
+        </VBox>
+    </VBox>
+</VBox>

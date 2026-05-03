@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.shape.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.mkclinic.ui.PatientController"
+      style="-fx-background-color: #f0f4f8;">
+
+    <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+        <Label text="Ασθενείς" styleClass="topbar-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="+ Νέος Ασθενής"
+                styleClass="btn-primary"
+                onAction="#addPatient"/>
+    </HBox>
+
+    <SplitPane dividerPositions="0.35"
+               VBox.vgrow="ALWAYS"
+               style="-fx-background-color: #f0f4f8;
+                      -fx-padding: 16;
+                      -fx-box-border: transparent;">
+
+        <VBox styleClass="card" minWidth="200">
+            <HBox styleClass="card-header">
+                <TextField fx:id="patientSearch"
+                           styleClass="search-field"
+                           promptText="Αναζήτηση ασθενή..."
+                           maxWidth="Infinity"
+                           HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <ListView fx:id="patientList"
+                      styleClass="list-view"
+                      VBox.vgrow="ALWAYS"/>
+        </VBox>
+
+        <VBox styleClass="card" VBox.vgrow="ALWAYS">
+            <VBox fx:id="emptyDetail"
+                  alignment="CENTER"
+                  VBox.vgrow="ALWAYS"
+                  spacing="8">
+                <Label text="Επιλέξτε ασθενή από τη λίστα"
+                       style="-fx-text-fill: #94a3b8; -fx-font-size: 13px;"/>
+            </VBox>
+
+            <VBox fx:id="detailPane" spacing="0" VBox.vgrow="ALWAYS">
+                <HBox styleClass="card-header" spacing="12"
+                      alignment="CENTER_LEFT">
+                    <StackPane>
+                        <Circle fx:id="avatarCircle"
+                                radius="24"
+                                fill="#dbeafe"/>
+                        <Label fx:id="avatarInitials"
+                               style="-fx-text-fill: #1e40af;
+                                      -fx-font-weight: bold;
+                                      -fx-font-size: 14px;"/>
+                    </StackPane>
+                    <VBox spacing="2">
+                        <Label fx:id="detailName"
+                               styleClass="detail-name-label"/>
+                        <Label fx:id="detailAmka"
+                               styleClass="detail-sub-label"/>
+                    </VBox>
+                </HBox>
+
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="40">
+                        <VBox spacing="2">
+                            <Label text="ΤΗΛΕΦΩΝΟ"
+                                   styleClass="detail-field-label"/>
+                            <Label fx:id="detailPhone"
+                                   styleClass="detail-field-value"/>
+                        </VBox>
+                        <VBox spacing="2">
+                            <Label text="ΑΜΚΑ"
+                                   styleClass="detail-field-label"/>
+                            <Label fx:id="detailAmkaValue"
+                                   styleClass="detail-field-value"/>
+                        </VBox>
+                    </HBox>
+
+                    <Separator/>
+
+                    <Label text="ΙΣΤΟΡΙΚΟ ΕΠΙΣΚΕΨΕΩΝ"
+                           styleClass="detail-field-label"/>
+
+                    <TableView fx:id="historyTable"
+                               styleClass="table-view"
+                               prefHeight="200">
+                        <columns>
+                            <TableColumn fx:id="hColDate"
+                                         text="ΗΜΕΡΟΜΗΝΙΑ"
+                                         prefWidth="120"/>
+                            <TableColumn fx:id="hColTime"
+                                         text="ΩΡΑ"
+                                         prefWidth="70"/>
+                            <TableColumn fx:id="hColDoctor"
+                                         text="ΙΑΤΡΟΣ"
+                                         prefWidth="180"/>
+                            <TableColumn fx:id="hColStatus"
+                                         text="ΚΑΤΑΣΤΑΣΗ"
+                                         prefWidth="110"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="Δεν υπάρχουν επισκέψεις."
+                                   style="-fx-text-fill: #94a3b8;"/>
+                        </placeholder>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </VBox>
+    </SplitPane>
+</VBox>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.mkclinic.ui.AppointmentController"
+      style="-fx-background-color: #f0f4f8;">
+
+    <!-- ── Top bar ── -->
+    <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+        <Label text="Ραντεβού" styleClass="topbar-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="statToday"   styleClass="stat-pill"/>
+        <Label fx:id="statPending" styleClass="stat-pill"/>
+        <Label fx:id="dateLabel"   styleClass="date-badge"/>
+    </HBox>
+
+    <VBox spacing="12" style="-fx-padding: 0 16 16 16;" VBox.vgrow="ALWAYS">
+
+        <!-- ── Main card ── -->
+        <VBox styleClass="card" VBox.vgrow="ALWAYS">
+
+            <!-- ── Card header: τίτλος + φόρμα νέου ραντεβού + tabs ── -->
+            <VBox styleClass="card-header" spacing="10">
+
+                <!-- Γραμμή 1: Τίτλος + Filter tabs -->
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Προγραμματισμένα Ραντεβού"
+                           styleClass="card-header-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="tabAll"   text="Όλα"
+                            styleClass="filter-tab, active"
+                            onAction="#filterAll"/>
+                    <Button fx:id="tabToday" text="Σήμερα"
+                            styleClass="filter-tab"
+                            onAction="#filterToday"/>
+                    <Button fx:id="tabWeek"  text="Εβδομάδα"
+                            styleClass="filter-tab"
+                            onAction="#filterWeek"/>
+                </HBox>
+
+                <!-- Γραμμή 2: Νέο Ραντεβού form -->
+                <HBox spacing="8" alignment="CENTER_LEFT">
+
+                    <VBox spacing="3">
+                        <Label text="ΗΜΕΡΟΜΗΝΙΑ"
+                               style="-fx-font-size: 9px;
+                                      -fx-font-weight: bold;
+                                      -fx-text-fill: #64748b;"/>
+                        <DatePicker fx:id="datePicker"
+                                    prefWidth="130"
+                                    style="-fx-background-color: white;
+                                           -fx-border-color: #e2e8f0;
+                                           -fx-border-width: 0.5;
+                                           -fx-border-radius: 6;
+                                           -fx-background-radius: 6;
+                                           -fx-pref-height: 32px;"
+                                    onAction="#onDateOrDoctorChanged"/>
+                    </VBox>
+
+                    <VBox spacing="3">
+                        <Label text="ΩΡΑ"
+                               style="-fx-font-size: 9px;
+                                      -fx-font-weight: bold;
+                                      -fx-text-fill: #64748b;"/>
+                        <ComboBox fx:id="timeCombo"
+                                  prefWidth="100"
+                                  promptText="Επιλέξτε"
+                                  style="-fx-background-color: white;
+                                         -fx-border-color: #e2e8f0;
+                                         -fx-border-width: 0.5;
+                                         -fx-border-radius: 6;
+                                         -fx-background-radius: 6;
+                                         -fx-pref-height: 32px;"/>
+                    </VBox>
+
+                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                        <Label text="ΙΑΤΡΟΣ"
+                               style="-fx-font-size: 9px;
+                                      -fx-font-weight: bold;
+                                      -fx-text-fill: #64748b;"/>
+                        <ComboBox fx:id="doctorCombo"
+                                  maxWidth="Infinity"
+                                  promptText="Επιλέξτε ιατρό"
+                                  style="-fx-background-color: white;
+                                         -fx-border-color: #e2e8f0;
+                                         -fx-border-width: 0.5;
+                                         -fx-border-radius: 6;
+                                         -fx-background-radius: 6;
+                                         -fx-pref-height: 32px;"
+                                  onAction="#onDateOrDoctorChanged"/>
+                    </VBox>
+
+                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                        <Label text="ΑΣΘΕΝΗΣ"
+                               style="-fx-font-size: 9px;
+                                      -fx-font-weight: bold;
+                                      -fx-text-fill: #64748b;"/>
+                        <ComboBox fx:id="patientCombo"
+                                  maxWidth="Infinity"
+                                  promptText="Επιλέξτε ασθενή"
+                                  style="-fx-background-color: white;
+                                         -fx-border-color: #e2e8f0;
+                                         -fx-border-width: 0.5;
+                                         -fx-border-radius: 6;
+                                         -fx-background-radius: 6;
+                                         -fx-pref-height: 32px;"
+                                  onAction="#onDateOrDoctorChanged"/>
+                    </VBox>
+
+                    <VBox spacing="3">
+                        <Label text=" "
+                               style="-fx-font-size: 9px;"/>
+                        <HBox spacing="6">
+                            <Button text="Προγραμματισμός"
+                                    styleClass="btn-primary"
+                                    onAction="#bookAppointment"/>
+                            <Button text="Ακύρωση"
+                                    styleClass="btn-danger"
+                                    onAction="#cancelAppointment"/>
+                            <Button text="Ολοκληρώθηκε"
+                                    styleClass="btn-ghost"
+                                    onAction="#completeAppointment"/>
+                        </HBox>
+                    </VBox>
+
+                </HBox>
+            </VBox>
+
+            <!-- ── Table ── -->
+            <TableView fx:id="appointmentTable"
+                       styleClass="table-view"
+                       VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId"      text="#"
+                                 prefWidth="40"/>
+                    <TableColumn fx:id="colDate"    text="ΗΜΕΡΟΜΗΝΙΑ"
+                                 prefWidth="110"/>
+                    <TableColumn fx:id="colTime"    text="ΩΡΑ"
+                                 prefWidth="70"/>
+                    <TableColumn fx:id="colPatient" text="ΑΣΘΕΝΗΣ"
+                                 prefWidth="190"/>
+                    <TableColumn fx:id="colDoctor"  text="ΙΑΤΡΟΣ"
+                                 prefWidth="190"/>
+                    <TableColumn fx:id="colStatus"  text="ΚΑΤΑΣΤΑΣΗ"
+                                 prefWidth="130"/>
+                </columns>
+                <placeholder>
+                    <Label text="Δεν υπάρχουν ραντεβού."
+                           style="-fx-text-fill: #94a3b8;
+                                  -fx-font-size: 13px;"/>
+                </placeholder>
+            </TableView>
+
+        </VBox>
+    </VBox>
+</VBox>
