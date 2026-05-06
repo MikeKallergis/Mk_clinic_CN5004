@@ -1,6 +1,8 @@
-package com.mkclinic.ui;
+package com.mkclinic.controllers;
 
 import com.mkclinic.MainApp;
+import com.mkclinic.helpers.DialogHelper;
+import com.mkclinic.helpers.IconHelper;
 import com.mkclinic.model.Appointment;
 import com.mkclinic.model.Doctor;
 import com.mkclinic.model.Patient;
@@ -11,8 +13,12 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 
 import java.net.URL;
@@ -38,6 +44,12 @@ public class AppointmentController implements Initializable {
     @FXML private ComboBox<Patient> patientCombo;
     @FXML private HBox              formRow;
 
+    // Preview pane
+    @FXML private VBox              previewPane;
+    @FXML private Label             previewTitle;
+    @FXML private Label             previewCount;
+    @FXML private ListView<String>  previewList;
+
     @FXML private Label  statToday;
     @FXML private Label  statPending;
     @FXML private Label  dateLabel;
@@ -52,6 +64,9 @@ public class AppointmentController implements Initializable {
     private ObservableList<Appointment> allAppointments;
     private FilteredList<Appointment>   filteredAppointments;
     private LocalDate selectedFilterDate = null;
+
+    private Integer filterDoctorId  = null;
+    private Integer filterPatientId = null;
 
     private static final String[][] DOCTOR_COLORS = {
             {"#dbeafe", "#1e40af"},
@@ -110,69 +125,153 @@ public class AppointmentController implements Initializable {
     @FXML
     private void onDateOrDoctorChanged() {
         refreshTimeSlots();
+        updatePreview();
         LocalDate picked = datePicker.getValue();
         if (picked != null) {
             selectedFilterDate = picked;
-            tabAll.getStyleClass().remove("active");
-            tabToday.getStyleClass().remove("active");
-            tabWeek.getStyleClass().remove("active");
-            tabCompleted.getStyleClass().remove("active");
-            tabCancelled.getStyleClass().remove("active");
-            filteredAppointments.setPredicate(
-                    a -> a.getDate().equals(picked)
-                            && a.getStatus() == Appointment.Status.CONFIRMED);
+            clearAllTabs();
+            applyCurrentFilter();
         }
     }
 
-    private void refreshTimeSlots() {
-        LocalDate date    = datePicker.getValue();
-        Doctor    doctor  = doctorCombo.getValue();
-        Patient   patient = patientCombo.getValue();
+    // ── Preview ───────────────────────────────────────────────────────────────
 
-        Set<LocalTime> blocked = new HashSet<>();
-        if (date != null && doctor != null)
-            blocked.addAll(
-                    service.getBookedTimesForDoctor(doctor.getId(), date));
-        if (date != null && patient != null)
-            blocked.addAll(
-                    service.getBookedTimesForPatient(patient.getId(), date));
+    private void updatePreview() {
+        Doctor  doctor  = doctorCombo.getValue();
+        Patient patient = patientCombo.getValue();
 
-        String previousValue = timeCombo.getValue();
+        if (doctor == null && patient == null) {
+            previewPane.setVisible(false);
+            previewPane.setManaged(false);
+            return;
+        }
 
-        timeCombo.setCellFactory(lv -> new ListCell<>() {
+        List<Appointment> upcoming;
+        String title;
+
+        if (doctor != null && patient != null) {
+            // Και οι δύο επιλεγμένοι — δείξε κοινά ραντεβού
+            title = doctor.getName() + " & " + patient.getFullName();
+            upcoming = service.getAllAppointments().stream()
+                    .filter(a -> a.getDoctorId()  == doctor.getId()
+                            && a.getPatientId() == patient.getId()
+                            && (a.getStatus() == Appointment.Status.CONFIRMED
+                            || a.getStatus() == Appointment.Status.PENDING))
+                    .sorted(Comparator.comparing(Appointment::getDate)
+                            .thenComparing(Appointment::getTime))
+                    .toList();
+        } else if (doctor != null) {
+            title = "Ραντεβού: " + doctor.getName();
+            upcoming = service.getAllAppointments().stream()
+                    .filter(a -> a.getDoctorId() == doctor.getId()
+                            && (a.getStatus() == Appointment.Status.CONFIRMED
+                            || a.getStatus() == Appointment.Status.PENDING))
+                    .sorted(Comparator.comparing(Appointment::getDate)
+                            .thenComparing(Appointment::getTime))
+                    .limit(8)
+                    .toList();
+        } else {
+            title = "Ραντεβού: " + patient.getFullName();
+            upcoming = service.getAllAppointments().stream()
+                    .filter(a -> a.getPatientId() == patient.getId()
+                            && (a.getStatus() == Appointment.Status.CONFIRMED
+                            || a.getStatus() == Appointment.Status.PENDING))
+                    .sorted(Comparator.comparing(Appointment::getDate)
+                            .thenComparing(Appointment::getTime))
+                    .limit(8)
+                    .toList();
+        }
+
+        previewTitle.setText(title);
+        previewCount.setText(upcoming.size() + " ραντεβού");
+
+        // Φτιάξε τα items
+        ObservableList<String> items = FXCollections.observableArrayList();
+        if (upcoming.isEmpty()) {
+            items.add("EMPTY");
+        } else {
+            for (Appointment a : upcoming) {
+                String patName = service
+                        .getPatientById(a.getPatientId())
+                        .map(Patient::getFullName).orElse("—");
+                String docName = service
+                        .getDoctorById(a.getDoctorId())
+                        .map(Doctor::getName).orElse("—");
+                items.add(
+                        a.getDate().format(DATE_FMT) + "  " +
+                                a.getTime() + "|" + patName + "|" + docName +
+                                "|" + a.getDoctorId());
+            }
+        }
+
+        // Cell factory για preview
+        previewList.setCellFactory(lv -> new ListCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
-                    setText(null); setDisable(false); setOpacity(1.0);
+                    setGraphic(null); setText(null);
+                    setStyle("-fx-background-color: transparent;");
                     return;
                 }
-                setText(item);
-                boolean isBlocked = blocked.contains(LocalTime.parse(item));
-                setDisable(isBlocked);
-                setOpacity(isBlocked ? 0.35 : 1.0);
-                setStyle(isBlocked
-                        ? "-fx-text-fill: #94a3b8;"
-                        : "-fx-text-fill: #0f172a;");
+                if (item.equals("EMPTY")) {
+                    Label lbl = new Label("Δεν υπάρχουν επερχόμενα ραντεβού");
+                    lbl.setStyle(
+                            "-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+                    setGraphic(lbl); setText(null);
+                    setStyle("-fx-background-color: transparent;");
+                    return;
+                }
+
+                String[] parts = item.split("\\|", -1);
+                if (parts.length < 4) { setText(item); return; }
+
+                String dateTime = parts[0];
+                String patName  = parts[1];
+                String docName  = parts[2];
+                int    docId    = Integer.parseInt(parts[3]);
+
+                String[] colors = colorsForDoctor(docId);
+
+                Rectangle bar = new Rectangle(3, 20);
+                bar.setFill(Color.web(colors[1]));
+                bar.setArcWidth(3);
+                bar.setArcHeight(3);
+
+                Label dtLbl = new Label(dateTime);
+                dtLbl.setStyle(
+                        "-fx-font-size: 11px;" +
+                                "-fx-text-fill: #1d4ed8;" +
+                                "-fx-font-weight: bold;" +
+                                "-fx-min-width: 130px;");
+
+                Label patLbl = new Label(patName);
+                patLbl.setStyle(
+                        "-fx-font-size: 11px; -fx-text-fill: #0f172a;");
+
+                Label docLbl = new Label(docName);
+                docLbl.setStyle(
+                        "-fx-font-size: 10px; -fx-text-fill: #64748b;");
+
+                VBox textBox = new VBox(1, patLbl, docLbl);
+                HBox.setHgrow(textBox, Priority.ALWAYS);
+
+                HBox row = new HBox(6, bar, dtLbl, textBox);
+                row.setAlignment(Pos.CENTER_LEFT);
+                row.setPadding(new Insets(3, 6, 3, 4));
+                row.setStyle(
+                        "-fx-background-color: " + colors[0] + ";" +
+                                "-fx-background-radius: 4;");
+
+                setGraphic(row); setText(null);
+                setStyle("-fx-background-color: transparent;" +
+                        "-fx-padding: 1 4 1 4;");
             }
         });
 
-        timeCombo.setButtonCell(new ListCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? "Επιλέξτε" : item);
-            }
-        });
-
-        ObservableList<String> items = FXCollections.observableArrayList();
-        ALL_SLOTS.forEach(slot -> items.add(slot.toString()));
-        timeCombo.setItems(items);
-
-        if (previousValue != null &&
-                !blocked.contains(LocalTime.parse(previousValue))) {
-            timeCombo.setValue(previousValue);
-        }
+        previewList.setItems(items);
+        previewPane.setVisible(true);
+        previewPane.setManaged(true);
     }
 
     // ── Table setup ───────────────────────────────────────────────────────────
@@ -197,20 +296,75 @@ public class AppointmentController implements Initializable {
                 new SimpleStringProperty(
                         data.getValue().getTime().toString()));
 
-        colPatient.setCellValueFactory(data -> {
-            String name = service
-                    .getPatientById(data.getValue().getPatientId())
-                    .map(Patient::getFullName).orElse("—");
-            return new SimpleStringProperty(name);
-        });
+        // Patient — κλικ για φιλτράρισμα
+        colPatient.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null ||
+                        getTableRow().getItem() == null) {
+                    setGraphic(null); setText(null); return;
+                }
+                Appointment a = (Appointment) getTableRow().getItem();
+                String name = service
+                        .getPatientById(a.getPatientId())
+                        .map(Patient::getFullName).orElse("—");
 
-        colDoctor.setCellValueFactory(data -> {
-            String name = service
-                    .getDoctorById(data.getValue().getDoctorId())
-                    .map(Doctor::getName).orElse("—");
-            return new SimpleStringProperty(name);
+                Label lbl = new Label(name);
+                lbl.setStyle(
+                        "-fx-font-size: 12px; -fx-text-fill: #0f172a;" +
+                                "-fx-cursor: hand;");
+                lbl.setOnMouseClicked(e ->
+                        filterByPatient(a.getPatientId(), name));
+                Tooltip.install(lbl, new Tooltip(
+                        "Κλικ: εμφάνιση ραντεβού του " + name));
+                setGraphic(lbl); setText(null);
+            }
         });
+        colPatient.setCellValueFactory(data ->
+                new SimpleStringProperty(service
+                        .getPatientById(data.getValue().getPatientId())
+                        .map(Patient::getFullName).orElse("—")));
 
+        // Doctor — κλικ για φιλτράρισμα + χρώμα
+        colDoctor.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null ||
+                        getTableRow().getItem() == null) {
+                    setGraphic(null); setText(null); return;
+                }
+                Appointment a = (Appointment) getTableRow().getItem();
+                String name = service
+                        .getDoctorById(a.getDoctorId())
+                        .map(Doctor::getName).orElse("—");
+                String[] colors = colorsForDoctor(a.getDoctorId());
+
+                Rectangle bar = new Rectangle(4, 18);
+                bar.setFill(Color.web(colors[1]));
+                bar.setArcWidth(4); bar.setArcHeight(4);
+
+                Label lbl = new Label(name);
+                lbl.setStyle(
+                        "-fx-font-size: 12px; -fx-text-fill: #0f172a;" +
+                                "-fx-cursor: hand;");
+                lbl.setOnMouseClicked(e ->
+                        filterByDoctor(a.getDoctorId(), name));
+                Tooltip.install(lbl, new Tooltip(
+                        "Κλικ: εμφάνιση ραντεβού του " + name));
+
+                HBox box = new HBox(6, bar, lbl);
+                box.setAlignment(Pos.CENTER_LEFT);
+                setGraphic(box); setText(null);
+            }
+        });
+        colDoctor.setCellValueFactory(data ->
+                new SimpleStringProperty(service
+                        .getDoctorById(data.getValue().getDoctorId())
+                        .map(Doctor::getName).orElse("—")));
+
+        // Status badge
         colStatus.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
@@ -240,53 +394,47 @@ public class AppointmentController implements Initializable {
                         badge.getStyleClass().add("badge-completed");
                     }
                 }
-                setGraphic(badge);
-                setText(null);
+                setGraphic(badge); setText(null);
             }
         });
 
-        // ── Notes column ──────────────────────────────────────────────────────
+        // Notes
         colNotes.setCellValueFactory(data ->
                 new SimpleStringProperty(data.getValue().getNotes()));
-
         colNotes.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null || item.isBlank()) {
-                    setText(null);
-                    setGraphic(null);
-                    return;
+                    setText(null); setGraphic(null); return;
                 }
                 Label lbl = new Label(item);
                 lbl.setStyle(
                         "-fx-text-fill: #64748b; -fx-font-size: 11px;");
-                Tooltip tooltip = new Tooltip(item);
-                tooltip.setWrapText(true);
-                tooltip.setMaxWidth(300);
-                Tooltip.install(lbl, tooltip);
-                setGraphic(lbl);
-                setText(null);
+                Tooltip tip = new Tooltip(item);
+                tip.setWrapText(true);
+                tip.setMaxWidth(300);
+                Tooltip.install(lbl, tip);
+                setGraphic(lbl); setText(null);
             }
         });
 
-        // ── Double-click για σημειώσεις ───────────────────────────────────────
+        // Double-click → edit notes
         appointmentTable.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2) {
-                Appointment selected = appointmentTable
+                Appointment sel = appointmentTable
                         .getSelectionModel().getSelectedItem();
-                if (selected != null) editNotes(selected);
+                if (sel != null) editNotes(sel);
             }
         });
 
-        // ── Row colors ────────────────────────────────────────────────────────
+        // Row colors
         appointmentTable.setRowFactory(tv -> new TableRow<>() {
             @Override
             protected void updateItem(Appointment item, boolean empty) {
                 super.updateItem(item, empty);
                 setStyle("");
                 getStyleClass().remove("row-conflict");
-
                 if (item == null || empty) return;
 
                 switch (item.getStatus()) {
@@ -319,6 +467,66 @@ public class AppointmentController implements Initializable {
         });
     }
 
+    // ── Filter by doctor/patient ──────────────────────────────────────────────
+
+    private void filterByDoctor(int doctorId, String doctorName) {
+        filterDoctorId  = doctorId;
+        filterPatientId = null;
+        selectedFilterDate = null;
+        clearAllTabs();
+        showForm(false);
+        statToday.setText("📋 " + doctorName);
+        statPending.setText("Κλικ 'Όλα' για επαναφορά");
+        filteredAppointments.setPredicate(
+                a -> a.getDoctorId() == doctorId
+                        && (a.getStatus() == Appointment.Status.CONFIRMED
+                        || a.getStatus() == Appointment.Status.PENDING));
+    }
+
+    private void filterByPatient(int patientId, String patientName) {
+        filterPatientId = patientId;
+        filterDoctorId  = null;
+        selectedFilterDate = null;
+        clearAllTabs();
+        showForm(false);
+        statToday.setText("👤 " + patientName);
+        statPending.setText("Κλικ 'Όλα' για επαναφορά");
+        filteredAppointments.setPredicate(
+                a -> a.getPatientId() == patientId
+                        && (a.getStatus() == Appointment.Status.CONFIRMED
+                        || a.getStatus() == Appointment.Status.PENDING));
+    }
+
+    private void clearAllTabs() {
+        tabAll.getStyleClass().remove("active");
+        tabToday.getStyleClass().remove("active");
+        tabWeek.getStyleClass().remove("active");
+        tabCompleted.getStyleClass().remove("active");
+        tabCancelled.getStyleClass().remove("active");
+    }
+
+    private void applyCurrentFilter() {
+        if (filterDoctorId != null) {
+            final int did = filterDoctorId;
+            filteredAppointments.setPredicate(
+                    a -> a.getDoctorId() == did
+                            && (a.getStatus() == Appointment.Status.CONFIRMED
+                            || a.getStatus() == Appointment.Status.PENDING));
+        } else if (filterPatientId != null) {
+            final int pid = filterPatientId;
+            filteredAppointments.setPredicate(
+                    a -> a.getPatientId() == pid
+                            && (a.getStatus() == Appointment.Status.CONFIRMED
+                            || a.getStatus() == Appointment.Status.PENDING));
+        } else if (selectedFilterDate != null) {
+            final LocalDate fd = selectedFilterDate;
+            filteredAppointments.setPredicate(
+                    a -> a.getDate().equals(fd)
+                            && (a.getStatus() == Appointment.Status.CONFIRMED
+                            || a.getStatus() == Appointment.Status.PENDING));
+        }
+    }
+
     // ── Form setup ────────────────────────────────────────────────────────────
 
     private void setupForm() {
@@ -327,6 +535,19 @@ public class AppointmentController implements Initializable {
                 FXCollections.observableArrayList(service.getAllDoctors()));
         patientCombo.setItems(
                 FXCollections.observableArrayList(service.getAllPatients()));
+
+        // Listeners για preview
+        doctorCombo.valueProperty().addListener(
+                (obs, old, nv) -> {
+                    refreshTimeSlots();
+                    updatePreview();
+                });
+        patientCombo.valueProperty().addListener(
+                (obs, old, nv) -> {
+                    refreshTimeSlots();
+                    updatePreview();
+                });
+
         refreshTimeSlots();
     }
 
@@ -340,18 +561,9 @@ public class AppointmentController implements Initializable {
                 .toList();
 
         allAppointments = FXCollections.observableArrayList(sorted);
-
-        if (selectedFilterDate != null) {
-            final LocalDate fd = selectedFilterDate;
-            filteredAppointments = new FilteredList<>(allAppointments,
-                    a -> a.getDate().equals(fd)
-                            && a.getStatus() == Appointment.Status.CONFIRMED);
-        } else {
-            filteredAppointments = new FilteredList<>(allAppointments,
-                    a -> a.getStatus() == Appointment.Status.CONFIRMED
-                            || a.getStatus() == Appointment.Status.PENDING);
-        }
-
+        filteredAppointments = new FilteredList<>(allAppointments,
+                a -> a.getStatus() == Appointment.Status.CONFIRMED
+                        || a.getStatus() == Appointment.Status.PENDING);
         appointmentTable.setItems(filteredAppointments);
     }
 
@@ -374,8 +586,11 @@ public class AppointmentController implements Initializable {
 
     @FXML private void filterAll() {
         setActiveTab(tabAll);
+        filterDoctorId  = null;
+        filterPatientId = null;
         selectedFilterDate = null;
         showForm(true);
+        updateTopBar();
         filteredAppointments.setPredicate(
                 a -> a.getStatus() == Appointment.Status.CONFIRMED
                         || a.getStatus() == Appointment.Status.PENDING);
@@ -383,6 +598,7 @@ public class AppointmentController implements Initializable {
 
     @FXML private void filterToday() {
         setActiveTab(tabToday);
+        filterDoctorId = null; filterPatientId = null;
         selectedFilterDate = LocalDate.now();
         showForm(true);
         filteredAppointments.setPredicate(
@@ -393,6 +609,7 @@ public class AppointmentController implements Initializable {
 
     @FXML private void filterWeek() {
         setActiveTab(tabWeek);
+        filterDoctorId = null; filterPatientId = null;
         selectedFilterDate = null;
         showForm(true);
         LocalDate start = LocalDate.now();
@@ -406,6 +623,7 @@ public class AppointmentController implements Initializable {
 
     @FXML private void filterCompleted() {
         setActiveTab(tabCompleted);
+        filterDoctorId = null; filterPatientId = null;
         selectedFilterDate = null;
         showForm(false);
         filteredAppointments.setPredicate(
@@ -414,6 +632,7 @@ public class AppointmentController implements Initializable {
 
     @FXML private void filterCancelled() {
         setActiveTab(tabCancelled);
+        filterDoctorId = null; filterPatientId = null;
         selectedFilterDate = null;
         showForm(false);
         filteredAppointments.setPredicate(
@@ -423,6 +642,10 @@ public class AppointmentController implements Initializable {
     private void showForm(boolean show) {
         formRow.setVisible(show);
         formRow.setManaged(show);
+        if (!show) {
+            previewPane.setVisible(false);
+            previewPane.setManaged(false);
+        }
     }
 
     private void setActiveTab(Button active) {
@@ -456,10 +679,14 @@ public class AppointmentController implements Initializable {
             LocalTime time = LocalTime.parse(timeStr);
             service.bookAppointment(
                     patient.getId(), doctor.getId(), date, time);
+            filterDoctorId  = null;
+            filterPatientId = null;
             loadData();
             updateTopBar();
             refreshTimeSlots();
             clearForm();
+            setActiveTab(tabAll);
+            showForm(true);
             java.awt.Toolkit.getDefaultToolkit().beep();
             DialogHelper.showAutoClose(
                     "Ραντεβού Κλείστηκε ✓",
@@ -471,7 +698,7 @@ public class AppointmentController implements Initializable {
                     "Σύγκρουση Ραντεβού", e.getMessage());
         } catch (Exception e) {
             DialogHelper.showError("MK Clinic",
-                    "Σφάλμα", "Αδυναμία αποθήκευσης: " + e.getMessage());
+                    "Σφάλμα", e.getMessage());
         }
     }
 
@@ -479,33 +706,29 @@ public class AppointmentController implements Initializable {
 
     @FXML
     private void cancelAppointment() {
-        Appointment selected = appointmentTable
+        Appointment sel = appointmentTable
                 .getSelectionModel().getSelectedItem();
-        if (selected == null) {
+        if (sel == null) {
             DialogHelper.showWarning("MK Clinic", "Καμία επιλογή",
-                    "Παρακαλώ επιλέξτε ένα ραντεβού από τον πίνακα.");
+                    "Παρακαλώ επιλέξτε ένα ραντεβού.");
             return;
         }
-
-        String doctorName = service.getDoctorById(selected.getDoctorId())
+        String doctorName = service.getDoctorById(sel.getDoctorId())
                 .map(Doctor::getName).orElse("—");
-        String patientName = service.getPatientById(selected.getPatientId())
+        String patientName = service.getPatientById(sel.getPatientId())
                 .map(Patient::getFullName).orElse("—");
 
         DialogHelper.showConfirmation(
                 "Ακύρωση Ραντεβού",
-                "Ακύρωση ραντεβού\n" +
-                        "Ιατρός:   " + doctorName + "\n" +
-                        "Ασθενής:  " + patientName,
-                "Ημερομηνία: " + selected.getDate().format(DATE_FMT) +
-                        "   Ώρα: " + selected.getTime() + "\n\nΕίστε σίγουρος/η;"
+                "Ακύρωση ραντεβού\nΙατρός: " + doctorName +
+                        "\nΑσθενής: " + patientName,
+                "Ημερομηνία: " + sel.getDate().format(DATE_FMT) +
+                        "  Ώρα: " + sel.getTime() + "\n\nΕίστε σίγουρος/η;"
         ).ifPresent(r -> {
             if (r == ButtonType.OK) {
                 try {
-                    service.cancelAppointment(selected.getId());
-                    loadData();
-                    updateTopBar();
-                    refreshTimeSlots();
+                    service.cancelAppointment(sel.getId());
+                    loadData(); updateTopBar(); refreshTimeSlots();
                 } catch (Exception e) {
                     DialogHelper.showError("MK Clinic",
                             "Σφάλμα", e.getMessage());
@@ -518,34 +741,30 @@ public class AppointmentController implements Initializable {
 
     @FXML
     private void completeAppointment() {
-        Appointment selected = appointmentTable
+        Appointment sel = appointmentTable
                 .getSelectionModel().getSelectedItem();
-        if (selected == null) {
+        if (sel == null) {
             DialogHelper.showWarning("MK Clinic", "Καμία επιλογή",
-                    "Παρακαλώ επιλέξτε ένα ραντεβού από τον πίνακα.");
+                    "Παρακαλώ επιλέξτε ένα ραντεβού.");
             return;
         }
-
-        String doctorName = service.getDoctorById(selected.getDoctorId())
+        String doctorName = service.getDoctorById(sel.getDoctorId())
                 .map(Doctor::getName).orElse("—");
-        String patientName = service.getPatientById(selected.getPatientId())
+        String patientName = service.getPatientById(sel.getPatientId())
                 .map(Patient::getFullName).orElse("—");
 
         DialogHelper.showConfirmation(
                 "Ολοκλήρωση Ραντεβού",
-                "Ολοκλήρωση ραντεβού\n" +
-                        "Ιατρός:   " + doctorName + "\n" +
-                        "Ασθενής:  " + patientName,
-                "Ημερομηνία: " + selected.getDate().format(DATE_FMT) +
-                        "   Ώρα: " + selected.getTime() +
+                "Ολοκλήρωση ραντεβού\nΙατρός: " + doctorName +
+                        "\nΑσθενής: " + patientName,
+                "Ημερομηνία: " + sel.getDate().format(DATE_FMT) +
+                        "  Ώρα: " + sel.getTime() +
                         "\n\nΤο ραντεβού θα μεταφερθεί στο ιστορικό.\nΕίστε σίγουρος/η;"
         ).ifPresent(r -> {
             if (r == ButtonType.OK) {
                 try {
-                    service.completeAppointment(selected.getId());
-                    loadData();
-                    updateTopBar();
-                    refreshTimeSlots();
+                    service.completeAppointment(sel.getId());
+                    loadData(); updateTopBar(); refreshTimeSlots();
                 } catch (Exception e) {
                     DialogHelper.showError("MK Clinic",
                             "Σφάλμα", e.getMessage());
@@ -564,10 +783,9 @@ public class AppointmentController implements Initializable {
         TextInputDialog dialog = new TextInputDialog(
                 appointment.getNotes());
         dialog.setTitle("Σημειώσεις Ραντεβού");
-        dialog.setHeaderText(
-                patientName + "\n" +
-                        appointment.getDate().format(DATE_FMT) +
-                        "  " + appointment.getTime());
+        dialog.setHeaderText(patientName + "\n" +
+                appointment.getDate().format(DATE_FMT) +
+                "  " + appointment.getTime());
         dialog.setContentText("Σημείωση:");
 
         Stage stage = (Stage) dialog.getDialogPane()
@@ -588,10 +806,61 @@ public class AppointmentController implements Initializable {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    private void refreshTimeSlots() {
+        LocalDate date    = datePicker.getValue();
+        Doctor    doctor  = doctorCombo.getValue();
+        Patient   patient = patientCombo.getValue();
+
+        Set<LocalTime> blocked = new HashSet<>();
+        if (date != null && doctor != null)
+            blocked.addAll(
+                    service.getBookedTimesForDoctor(doctor.getId(), date));
+        if (date != null && patient != null)
+            blocked.addAll(
+                    service.getBookedTimesForPatient(patient.getId(), date));
+
+        String prev = timeCombo.getValue();
+
+        timeCombo.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null); setDisable(false); setOpacity(1.0);
+                    return;
+                }
+                setText(item);
+                boolean isBlocked = blocked.contains(LocalTime.parse(item));
+                setDisable(isBlocked);
+                setOpacity(isBlocked ? 0.35 : 1.0);
+                setStyle(isBlocked
+                        ? "-fx-text-fill: #94a3b8;"
+                        : "-fx-text-fill: #0f172a;");
+            }
+        });
+
+        timeCombo.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "Επιλέξτε" : item);
+            }
+        });
+
+        ObservableList<String> items = FXCollections.observableArrayList();
+        ALL_SLOTS.forEach(s -> items.add(s.toString()));
+        timeCombo.setItems(items);
+
+        if (prev != null && !blocked.contains(LocalTime.parse(prev)))
+            timeCombo.setValue(prev);
+    }
+
     private void clearForm() {
         datePicker.setValue(LocalDate.now());
         timeCombo.setValue(null);
         doctorCombo.setValue(null);
         patientCombo.setValue(null);
+        previewPane.setVisible(false);
+        previewPane.setManaged(false);
     }
 }

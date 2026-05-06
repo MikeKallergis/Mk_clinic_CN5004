@@ -1,4 +1,4 @@
-package com.mkclinic.ui;
+package com.mkclinic.helpers;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;

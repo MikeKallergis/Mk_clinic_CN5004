@@ -1,4 +1,4 @@
-package com.mkclinic.ui;
+package com.mkclinic.helpers;
 
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;

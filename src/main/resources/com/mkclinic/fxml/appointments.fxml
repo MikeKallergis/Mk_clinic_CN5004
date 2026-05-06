@@ -4,7 +4,7 @@
 <?import javafx.geometry.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.mkclinic.ui.AppointmentController"
+      fx:controller="com.mkclinic.controllers.AppointmentController"
       style="-fx-background-color: #f0f4f8;">
 
     <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
@@ -44,8 +44,7 @@
                 </HBox>
 
                 <!-- Γραμμή 2: Φόρμα νέου ραντεβού -->
-                <HBox spacing="8" alignment="CENTER_LEFT"
-                      fx:id="formRow">
+                <HBox spacing="8" alignment="CENTER_LEFT" fx:id="formRow">
 
                     <VBox spacing="3">
                         <Label text="ΗΜΕΡΟΜΗΝΙΑ"
@@ -129,25 +128,64 @@
                     </VBox>
 
                 </HBox>
+
+                <!-- Preview ραντεβού επιλεγμένου ατόμου -->
+                <VBox fx:id="previewPane"
+                      visible="false" managed="false"
+                      spacing="4"
+                      style="-fx-background-color: #f8fafc;
+                             -fx-border-color: #bfdbfe;
+                             -fx-border-width: 1;
+                             -fx-border-radius: 6;
+                             -fx-background-radius: 6;
+                             -fx-padding: 8 12 8 12;">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label fx:id="previewTitle"
+                               style="-fx-font-size: 11px;
+                                      -fx-font-weight: bold;
+                                      -fx-text-fill: #1d4ed8;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="previewCount"
+                               style="-fx-background-color: #eff6ff;
+                                      -fx-text-fill: #1d4ed8;
+                                      -fx-font-size: 10px;
+                                      -fx-font-weight: bold;
+                                      -fx-padding: 2 8 2 8;
+                                      -fx-background-radius: 20;"/>
+                    </HBox>
+                    <ListView fx:id="previewList"
+                              prefHeight="110"
+                              style="-fx-background-color: transparent;
+                                     -fx-border-color: transparent;
+                                     -fx-padding: 0;"/>
+                </VBox>
+
             </VBox>
 
             <TableView fx:id="appointmentTable"
                        styleClass="table-view"
                        VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colId"      text="#"
+                    <TableColumn fx:id="colId"
+                                 text="#"
                                  prefWidth="40"/>
-                    <TableColumn fx:id="colDate"    text="ΗΜΕΡΟΜΗΝΙΑ"
+                    <TableColumn fx:id="colDate"
+                                 text="ΗΜΕΡΟΜΗΝΙΑ"
                                  prefWidth="110"/>
-                    <TableColumn fx:id="colTime"    text="ΩΡΑ"
+                    <TableColumn fx:id="colTime"
+                                 text="ΩΡΑ"
                                  prefWidth="70"/>
-                    <TableColumn fx:id="colPatient" text="ΑΣΘΕΝΗΣ"
+                    <TableColumn fx:id="colPatient"
+                                 text="ΑΣΘΕΝΗΣ"
                                  prefWidth="190"/>
-                    <TableColumn fx:id="colDoctor"  text="ΙΑΤΡΟΣ"
+                    <TableColumn fx:id="colDoctor"
+                                 text="ΙΑΤΡΟΣ"
                                  prefWidth="190"/>
-                    <TableColumn fx:id="colStatus"  text="ΚΑΤΑΣΤΑΣΗ"
+                    <TableColumn fx:id="colStatus"
+                                 text="ΚΑΤΑΣΤΑΣΗ"
                                  prefWidth="130"/>
-                    <TableColumn fx:id="colNotes" text="ΣΗΜΕΙΩΣΕΙΣ"
+                    <TableColumn fx:id="colNotes"
+                                 text="ΣΗΜΕΙΩΣΕΙΣ"
                                  prefWidth="160"/>
                 </columns>
                 <placeholder>

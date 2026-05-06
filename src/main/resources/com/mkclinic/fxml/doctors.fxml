@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml"
-      fx:controller="ui.DoctorController"
+      fx:controller="com.mkclinic.controllers.DoctorController"
       style="-fx-background-color: #f0f4f8;">
 
     <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
@@ -19,7 +19,7 @@
 
         <TextField fx:id="doctorSearch"
                    styleClass="search-field"
-                   promptText="Αναζήτηση με όνομα ή ειδικότητα..."/>
+                   promptText="Αναζήτηση με όνομα, επώνυμο ή ειδικότητα..."/>
 
         <VBox styleClass="card" VBox.vgrow="ALWAYS">
             <TableView fx:id="doctorTable"
@@ -28,19 +28,22 @@
                 <columns>
                     <TableColumn fx:id="dColId"
                                  text="#"
-                                 prefWidth="50"/>
-                    <TableColumn fx:id="dColName"
+                                 prefWidth="40"/>
+                    <TableColumn fx:id="dColFirstName"
                                  text="ΟΝΟΜΑ"
-                                 prefWidth="230"/>
+                                 prefWidth="150"/>
+                    <TableColumn fx:id="dColLastName"
+                                 text="ΕΠΩΝΥΜΟ"
+                                 prefWidth="150"/>
                     <TableColumn fx:id="dColSpecialty"
                                  text="ΕΙΔΙΚΟΤΗΤΑ"
-                                 prefWidth="180"/>
+                                 prefWidth="160"/>
                     <TableColumn fx:id="dColAppCount"
                                  text="ΡΑΝΤΕΒΟΥ"
-                                 prefWidth="100"/>
+                                 prefWidth="90"/>
                     <TableColumn fx:id="dColCalendar"
                                  text="ΗΜΕΡΟΛΟΓΙΟ"
-                                 prefWidth="120"/>
+                                 prefWidth="110"/>
                 </columns>
                 <placeholder>
                     <Label text="Δεν βρέθηκαν ιατροί."

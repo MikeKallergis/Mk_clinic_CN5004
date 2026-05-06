@@ -50,10 +50,21 @@ public class ClinicService {
     public List<Doctor>     getAllDoctors()       { return doctorRepo.findAll(); }
     public Optional<Doctor> getDoctorById(int id) { return doctorRepo.findById(id); }
 
-    public void addDoctor(String name, String specialty) throws IOException {
+    public void addDoctor(String firstName, String lastName,
+                          String specialty) throws IOException {
         int id = doctorRepo.nextId();
         doctorRepo.add(new Doctor(
                 id,
+                firstName.trim().toUpperCase(GR),
+                lastName.trim().toUpperCase(GR),
+                specialty.trim().toUpperCase(GR)));
+        doctorRepo.save();
+    }
+
+    // Κράτα και τον παλιό για συμβατότητα
+    public void addDoctor(String name, String specialty) throws IOException {
+        int id = doctorRepo.nextId();
+        doctorRepo.add(new Doctor(id,
                 name.trim().toUpperCase(GR),
                 specialty.trim().toUpperCase(GR)));
         doctorRepo.save();

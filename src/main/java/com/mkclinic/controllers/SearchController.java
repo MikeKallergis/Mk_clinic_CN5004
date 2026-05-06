@@ -1,4 +1,4 @@
-package com.mkclinic.ui;
+package com.mkclinic.controllers;
 
 import com.mkclinic.MainApp;
 import com.mkclinic.model.Appointment;
@@ -10,11 +10,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 

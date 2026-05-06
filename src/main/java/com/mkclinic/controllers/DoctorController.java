@@ -1,6 +1,8 @@
-package ui;
+package com.mkclinic.controllers;
 
 import com.mkclinic.MainApp;
+import com.mkclinic.helpers.DialogHelper;
+import com.mkclinic.helpers.IconHelper;
 import com.mkclinic.model.Appointment;
 import com.mkclinic.model.Doctor;
 import com.mkclinic.model.Patient;
@@ -32,7 +34,8 @@ public class DoctorController implements Initializable {
     @FXML private Label             doctorCountLabel;
     @FXML private TableView<Doctor> doctorTable;
     @FXML private TableColumn<Doctor, Integer> dColId;
-    @FXML private TableColumn<Doctor, String>  dColName;
+    @FXML private TableColumn<Doctor, String>  dColFirstName;
+    @FXML private TableColumn<Doctor, String>  dColLastName;
     @FXML private TableColumn<Doctor, String>  dColSpecialty;
     @FXML private TableColumn<Doctor, Integer> dColAppCount;
     @FXML private TableColumn<Doctor, Void>    dColCalendar;
@@ -55,10 +58,16 @@ public class DoctorController implements Initializable {
 
         dColId.setCellValueFactory(data ->
                 new SimpleIntegerProperty(data.getValue().getId()).asObject());
-        dColName.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().getName()));
+
+        dColFirstName.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().getFirstName()));
+
+        dColLastName.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().getLastName()));
+
         dColSpecialty.setCellValueFactory(data ->
                 new SimpleStringProperty(data.getValue().getSpecialty()));
+
         dColAppCount.setCellValueFactory(data ->
                 new SimpleIntegerProperty(
                         service.getAppointmentsForDoctor(
@@ -99,47 +108,53 @@ public class DoctorController implements Initializable {
         dialog.setTitle("Νέος Ιατρός");
         dialog.setHeaderText("Εισαγωγή στοιχείων νέου ιατρού");
 
-        // Εικονίδιο στο dialog
-        Stage dialogStage = (Stage) dialog.getDialogPane()
-                .getScene().getWindow();
-        com.mkclinic.ui.IconHelper.applyIcon(dialogStage);
+        Stage stage = (Stage) dialog.getDialogPane().getScene().getWindow();
+        IconHelper.applyIcon(stage);
 
         ButtonType saveBtn = new ButtonType(
                 "Αποθήκευση", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes()
                 .addAll(saveBtn, ButtonType.CANCEL);
 
-        TextField nameField      = new TextField();
-        nameField.setPromptText("Ονοματεπώνυμο");
-        TextField specialtyField = new TextField();
-        specialtyField.setPromptText("Ειδικότητα (π.χ. ΚΑΡΔΙΟΛΟΓΟΣ)");
+        TextField firstName = new TextField();
+        firstName.setPromptText("π.χ. ΜΙΧΑΛΗΣ");
 
-        VBox form = new VBox(10,
-                new Label("Ονοματεπώνυμο:"), nameField,
-                new Label("Ειδικότητα:"),    specialtyField);
+        TextField lastName = new TextField();
+        lastName.setPromptText("π.χ. ΚΑΛΛΕΡΓΗΣ");
+
+        TextField specialty = new TextField();
+        specialty.setPromptText("π.χ. ΚΑΡΔΙΟΛΟΓΟΣ");
+
+        VBox form = new VBox(8,
+                new Label("Όνομα:"),       firstName,
+                new Label("Επώνυμο:"),     lastName,
+                new Label("Ειδικότητα:"),  specialty);
         form.setStyle("-fx-padding: 16;");
         dialog.getDialogPane().setContent(form);
-        dialog.setOnShown(e -> nameField.requestFocus());
+        dialog.setOnShown(e -> firstName.requestFocus());
 
         dialog.setResultConverter(btn -> {
             if (btn == saveBtn &&
-                    !nameField.getText().isBlank() &&
-                    !specialtyField.getText().isBlank()) {
+                    !firstName.getText().isBlank() &&
+                    !lastName.getText().isBlank() &&
+                    !specialty.getText().isBlank()) {
                 return new Doctor(0,
-                        nameField.getText().trim(),
-                        specialtyField.getText().trim());
+                        firstName.getText().trim().toUpperCase(),
+                        lastName.getText().trim().toUpperCase(),
+                        specialty.getText().trim().toUpperCase());
             }
             return null;
         });
 
         dialog.showAndWait().ifPresent(d -> {
             try {
-                service.addDoctor(d.getName(), d.getSpecialty());
+                service.addDoctor(
+                        d.getFirstName(), d.getLastName(), d.getSpecialty());
                 loadDoctors();
-                com.mkclinic.ui.DialogHelper.showInfo("MK Clinic", null,
+                DialogHelper.showInfo("MK Clinic", null,
                         "Ο ιατρός προστέθηκε επιτυχώς.");
             } catch (Exception e) {
-                com.mkclinic.ui.DialogHelper.showError("MK Clinic",
+                DialogHelper.showError("MK Clinic",
                         "Σφάλμα", e.getMessage());
             }
         });
@@ -154,8 +169,7 @@ public class DoctorController implements Initializable {
         popup.setMinWidth(520);
         popup.setMinHeight(520);
 
-        // Εικονίδιο στο popup
-        com.mkclinic.ui.DialogHelper.addIconToStage(popup);
+        DialogHelper.addIconToStage(popup);
 
         DatePicker calPicker = new DatePicker(LocalDate.now());
 
@@ -229,6 +243,13 @@ public class DoctorController implements Initializable {
                         "-fx-font-size: 13px; -fx-text-fill: #0f172a;");
                 HBox.setHgrow(nameLabel, Priority.ALWAYS);
 
+                Label notesLabel = new Label();
+                if (!a.getNotes().isBlank()) {
+                    notesLabel.setText("📝 " + a.getNotes());
+                    notesLabel.setStyle(
+                            "-fx-font-size: 10px; -fx-text-fill: #64748b;");
+                }
+
                 Button cancelBtn = new Button("Ακύρωση");
                 cancelBtn.getStyleClass().add("btn-danger");
                 cancelBtn.setStyle(
@@ -238,7 +259,7 @@ public class DoctorController implements Initializable {
                                 a.getStatus() == Appointment.Status.COMPLETED);
 
                 cancelBtn.setOnAction(ev ->
-                        com.mkclinic.ui.DialogHelper.showConfirmation(
+                        DialogHelper.showConfirmation(
                                 "Ακύρωση",
                                 "Ακύρωση ραντεβού " +
                                         a.getTime().format(timeFmt) +
@@ -251,15 +272,20 @@ public class DoctorController implements Initializable {
                                     calPicker.fireEvent(
                                             new javafx.event.ActionEvent());
                                 } catch (Exception ex) {
-                                    com.mkclinic.ui.DialogHelper.showError("MK Clinic",
+                                    DialogHelper.showError("MK Clinic",
                                             "Σφάλμα", ex.getMessage());
                                 }
                             }
                         })
                 );
 
+                VBox nameBox = new VBox(2, nameLabel);
+                if (!a.getNotes().isBlank())
+                    nameBox.getChildren().add(notesLabel);
+                HBox.setHgrow(nameBox, Priority.ALWAYS);
+
                 HBox row = new HBox(10,
-                        timeLabel, nameLabel, statusBadge, cancelBtn);
+                        timeLabel, nameBox, statusBadge, cancelBtn);
                 row.setAlignment(Pos.CENTER_LEFT);
                 row.setStyle(
                         "-fx-background-color: white;" +

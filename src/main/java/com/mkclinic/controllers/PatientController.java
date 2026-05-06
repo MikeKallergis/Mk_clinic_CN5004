@@ -1,6 +1,8 @@
-package com.mkclinic.ui;
+package com.mkclinic.controllers;
 
 import com.mkclinic.MainApp;
+import com.mkclinic.helpers.DialogHelper;
+import com.mkclinic.helpers.IconHelper;
 import com.mkclinic.model.Appointment;
 import com.mkclinic.model.Doctor;
 import com.mkclinic.model.Patient;
@@ -175,6 +177,40 @@ public class PatientController implements Initializable {
         });
     }
 
+    // ── Validation ────────────────────────────────────────────────────────────
+
+    private boolean validatePatientFields(String firstName, String lastName,
+                                          String amka, String phone) {
+        // Όνομα / Επώνυμο
+        if (firstName.isBlank() || lastName.isBlank()) {
+            DialogHelper.showWarning("MK Clinic",
+                    "Ελλιπή στοιχεία",
+                    "Το όνομα και το επώνυμο είναι υποχρεωτικά.");
+            return false;
+        }
+
+        // ΑΜΚΑ — ακριβώς 11 ψηφία
+        if (!amka.matches("\\d{11}")) {
+            DialogHelper.showWarning("MK Clinic",
+                    "Μη έγκυρο ΑΜΚΑ",
+                    "Το ΑΜΚΑ πρέπει να αποτελείται ακριβώς από 11 ψηφία.\n" +
+                            "Εισάγατε: \"" + amka + "\" (" + amka.length() + " χαρακτήρες).");
+            return false;
+        }
+
+        // Τηλέφωνο — ακριβώς 10 ψηφία και αρχίζει με 69
+        if (!phone.matches("69\\d{8}")) {
+            DialogHelper.showWarning("MK Clinic",
+                    "Μη έγκυρο τηλέφωνο",
+                    "Το τηλέφωνο πρέπει να είναι 10 ψηφία και να ξεκινά με 69.\n" +
+                            "Παράδειγμα: 6912345678\n" +
+                            "Εισάγατε: \"" + phone + "\"");
+            return false;
+        }
+
+        return true;
+    }
+
     // ── Add patient ───────────────────────────────────────────────────────────
 
     @FXML
@@ -192,27 +228,40 @@ public class PatientController implements Initializable {
                 .addAll(saveBtn, ButtonType.CANCEL);
 
         TextField firstName = new TextField();
-        firstName.setPromptText("Όνομα");
-        TextField lastName  = new TextField();
-        lastName.setPromptText("Επώνυμο");
-        TextField amka  = new TextField();
-        amka.setPromptText("ΑΜΚΑ");
+        firstName.setPromptText("π.χ. ΓΙΩΡΓΟΣ");
+
+        TextField lastName = new TextField();
+        lastName.setPromptText("π.χ. ΠΑΠΠΑΣ");
+
+        TextField amka = new TextField();
+        amka.setPromptText("11 ψηφία π.χ. 01234567890");
+
         TextField phone = new TextField();
-        phone.setPromptText("Τηλέφωνο");
+        phone.setPromptText("10 ψηφία π.χ. 6912345678");
+
+        // Περιορισμός — μόνο αριθμοί στο ΑΜΚΑ
+        amka.textProperty().addListener((obs, old, nv) -> {
+            if (!nv.matches("\\d*")) amka.setText(nv.replaceAll("[^\\d]", ""));
+            if (nv.length() > 11)    amka.setText(nv.substring(0, 11));
+        });
+
+        // Περιορισμός — μόνο αριθμοί στο τηλέφωνο
+        phone.textProperty().addListener((obs, old, nv) -> {
+            if (!nv.matches("\\d*")) phone.setText(nv.replaceAll("[^\\d]", ""));
+            if (nv.length() > 10)    phone.setText(nv.substring(0, 10));
+        });
 
         VBox form = new VBox(8,
-                new Label("Όνομα:"),     firstName,
-                new Label("Επώνυμο:"),   lastName,
-                new Label("ΑΜΚΑ:"),      amka,
-                new Label("Τηλέφωνο:"), phone);
+                new Label("Όνομα:"),      firstName,
+                new Label("Επώνυμο:"),    lastName,
+                new Label("ΑΜΚΑ:"),       amka,
+                new Label("Τηλέφωνο:"),   phone);
         form.setStyle("-fx-padding: 16;");
         dialog.getDialogPane().setContent(form);
         dialog.setOnShown(e -> firstName.requestFocus());
 
         dialog.setResultConverter(btn -> {
-            if (btn == saveBtn &&
-                    !firstName.getText().isBlank() &&
-                    !lastName.getText().isBlank()) {
+            if (btn == saveBtn) {
                 return new Patient(0,
                         firstName.getText().trim().toUpperCase(),
                         lastName.getText().trim().toUpperCase(),
@@ -223,6 +272,9 @@ public class PatientController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(p -> {
+            if (!validatePatientFields(
+                    p.getFirstName(), p.getLastName(),
+                    p.getAmka(), p.getPhone())) return;
             try {
                 service.addPatient(
                         p.getFirstName(), p.getLastName(),
@@ -256,17 +308,35 @@ public class PatientController implements Initializable {
         dialog.getDialogPane().getButtonTypes()
                 .addAll(saveBtn, ButtonType.CANCEL);
 
-        // Pre-fill with current values
         TextField firstName = new TextField(selectedPatient.getFirstName());
-        TextField lastName  = new TextField(selectedPatient.getLastName());
-        TextField amka      = new TextField(selectedPatient.getAmka());
-        TextField phone     = new TextField(selectedPatient.getPhone());
+        firstName.setPromptText("π.χ. ΓΙΩΡΓΟΣ");
+
+        TextField lastName = new TextField(selectedPatient.getLastName());
+        lastName.setPromptText("π.χ. ΠΑΠΠΑΣ");
+
+        TextField amka = new TextField(selectedPatient.getAmka());
+        amka.setPromptText("11 ψηφία π.χ. 01234567890");
+
+        TextField phone = new TextField(selectedPatient.getPhone());
+        phone.setPromptText("10 ψηφία π.χ. 6912345678");
+
+        // Περιορισμός — μόνο αριθμοί στο ΑΜΚΑ
+        amka.textProperty().addListener((obs, old, nv) -> {
+            if (!nv.matches("\\d*")) amka.setText(nv.replaceAll("[^\\d]", ""));
+            if (nv.length() > 11)    amka.setText(nv.substring(0, 11));
+        });
+
+        // Περιορισμός — μόνο αριθμοί στο τηλέφωνο
+        phone.textProperty().addListener((obs, old, nv) -> {
+            if (!nv.matches("\\d*")) phone.setText(nv.replaceAll("[^\\d]", ""));
+            if (nv.length() > 10)    phone.setText(nv.substring(0, 10));
+        });
 
         VBox form = new VBox(8,
-                new Label("Όνομα:"),     firstName,
-                new Label("Επώνυμο:"),   lastName,
-                new Label("ΑΜΚΑ:"),      amka,
-                new Label("Τηλέφωνο:"), phone);
+                new Label("Όνομα:"),      firstName,
+                new Label("Επώνυμο:"),    lastName,
+                new Label("ΑΜΚΑ:"),       amka,
+                new Label("Τηλέφωνο:"),   phone);
         form.setStyle("-fx-padding: 16;");
         dialog.getDialogPane().setContent(form);
 
@@ -283,10 +353,12 @@ public class PatientController implements Initializable {
         });
 
         dialog.showAndWait().ifPresent(updated -> {
+            if (!validatePatientFields(
+                    updated.getFirstName(), updated.getLastName(),
+                    updated.getAmka(), updated.getPhone())) return;
             try {
                 service.updatePatient(updated);
                 loadPatients();
-                // Re-select and refresh detail
                 patientList.getItems().stream()
                         .filter(p -> p.getId() == updated.getId())
                         .findFirst()

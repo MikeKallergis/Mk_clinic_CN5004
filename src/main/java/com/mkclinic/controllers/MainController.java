@@ -1,4 +1,4 @@
-package com.mkclinic.ui;
+package com.mkclinic.controllers;
 
 import com.mkclinic.MainApp;
 import javafx.fxml.FXML;
@@ -68,8 +68,8 @@ public class MainController implements Initializable {
             Node view = loader.load();
 
             Object controller = loader.getController();
-            if (controller instanceof com.mkclinic.ui.DashboardController) {
-                ((com.mkclinic.ui.DashboardController) controller).setMainController(this);
+            if (controller instanceof DashboardController) {
+                ((DashboardController) controller).setMainController(this);
             }
 
             contentArea.getChildren().setAll(view);

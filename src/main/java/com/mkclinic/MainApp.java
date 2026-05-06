@@ -4,7 +4,7 @@ import com.mkclinic.repository.AppointmentRepository;
 import com.mkclinic.repository.DoctorRepository;
 import com.mkclinic.repository.PatientRepository;
 import com.mkclinic.service.ClinicService;
-import com.mkclinic.ui.IconHelper;
+import com.mkclinic.helpers.IconHelper;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;

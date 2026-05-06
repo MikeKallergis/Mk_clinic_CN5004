@@ -4,7 +4,7 @@
 <?import javafx.geometry.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.mkclinic.ui.MainController"
+            fx:controller="com.mkclinic.controllers.MainController"
             stylesheets="@../css/clinic.css"
             prefWidth="960" prefHeight="640">
 
